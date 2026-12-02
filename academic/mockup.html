@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TaorMIS · 教务管理系统 · 交互式作品集</title>
+<meta name="description" content="TaorMIS 教务管理系统 · 学生 / 教师 / 管理员三端交互式 UI 作品集">
+<style>
+  /* ============================================================ Tokens */
+  :root{
+    --ink:#2f3e46; --ink-2:#5d6e70; --ink-3:#899895;
+    --sage:#5b8b7e; --sage-deep:#456f63; --sage-soft:#dfeae5;
+    --blue:#a7c7e7; --blue-deep:#6f9bbd; --rose:#ebaeb7; --rose-deep:#c58f9a;
+    --mist:#f1f5f4; --cream:#fbfdfc;
+    --accent:#5b8b7e; --accent-deep:#456f63; --accent-soft:rgba(91,139,126,.14); --accent-ink:#ffffff;
+    --glass:rgba(255,255,255,.52); --glass-strong:rgba(255,255,255,.72);
+    --line:rgba(255,255,255,.72); --line-ink:rgba(47,62,70,.1);
+    --shadow:0 28px 70px rgba(47,62,70,.13), 0 2px 8px rgba(47,62,70,.05);
+    --shadow-sm:0 12px 30px rgba(47,62,70,.09);
+    --shadow-xs:0 4px 14px rgba(47,62,70,.06);
+    --r-xl:30px; --r-lg:24px; --r:18px; --r-sm:12px;
+    --ease:cubic-bezier(.2,.7,.3,1);
+    --font:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    --serif:Georgia,"Songti SC","STSong",serif;
+    --px:0; --py:0;
+  }
+  body[data-accent="blue"]{ --accent:#5e89a8; --accent-deep:#466d8a; --accent-soft:rgba(94,137,168,.16); }
+  body[data-accent="rose"]{ --accent:#b87884; --accent-deep:#9d5f6b; --accent-soft:rgba(184,120,132,.16); }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%;}
+  body{
+    font-family:var(--font); color:var(--ink); background:#dfe9e5;
+    min-width:320px; overflow-x:hidden; -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  ::selection{background:rgba(91,139,126,.24);}
+  button,input,textarea{font:inherit; color:inherit;}
+  button{cursor:pointer;}
+  a{color:inherit; text-decoration:none;}
+  svg{display:block;}
+  .icon{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .svg-sprite{position:absolute; width:0; height:0; overflow:hidden;}
+
+  /* ============================================================ Scene */
+  .scene{position:fixed; inset:0; z-index:-3; pointer-events:none; background:linear-gradient(180deg,#e8f0ec 0%,#eef4f1 45%,#e6efeb 100%);}
+  .scene svg{width:100%; height:100%; display:block;}
+  .scene .layer-far,.scene .layer-mid,.scene .layer-near{transition:transform .6s var(--ease);}
+  .veil{
+    position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(ellipse at 16% 8%, rgba(255,255,255,.72), transparent 44%),
+      radial-gradient(ellipse at 88% 6%, rgba(255,255,255,.38), transparent 36%),
+      linear-gradient(180deg, rgba(241,245,244,.5), rgba(241,245,244,.15) 30%, rgba(241,245,244,.45));
+  }
+  .grain{
+    position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.09; mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  .orb{position:fixed; border-radius:50%; pointer-events:none; filter:blur(100px); z-index:-2; opacity:.42;}
+  .orb-1{width:440px;height:440px;left:-160px;top:-140px;background:radial-gradient(circle,rgba(143,185,172,.5),transparent 68%); transform:translate3d(calc(var(--px)*20px),calc(var(--py)*16px),0);}
+  .orb-2{width:380px;height:380px;right:-120px;top:160px;background:radial-gradient(circle,rgba(167,199,231,.48),transparent 68%); transform:translate3d(calc(var(--px)*-26px),calc(var(--py)*-18px),0);}
+  .orb-3{width:320px;height:320px;left:38%;bottom:-120px;background:radial-gradient(circle,rgba(235,174,183,.32),transparent 70%); transform:translate3d(calc(var(--px)*14px),calc(var(--py)*-22px),0);}
+
+  .wrap{width:min(1500px, calc(100% - 56px)); margin:0 auto;}
+  .glass{background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(24px) saturate(115%); -webkit-backdrop-filter:blur(24px) saturate(115%); box-shadow:var(--shadow-sm);}
+
+  /* ============================================================ Scroll progress / nav */
+  .scroll-progress{position:fixed; top:0; left:0; right:0; height:2px; z-index:200; background:transparent;}
+  .scroll-progress i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--blue)); box-shadow:0 0 12px var(--accent); transition:width .1s linear;}
+  .site-nav{
+    position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:180;
+    width:min(1500px, calc(100% - 40px));
+    display:flex; align-items:center; gap:26px; padding:10px 12px 10px 16px;
+    border-radius:18px; background:rgba(255,255,255,.62); border:1px solid rgba(255,255,255,.78);
+    backdrop-filter:blur(26px) saturate(120%); -webkit-backdrop-filter:blur(26px) saturate(120%);
+    box-shadow:0 14px 40px rgba(47,62,70,.1);
+    transition:background .3s var(--ease), box-shadow .3s var(--ease), top .3s var(--ease);
+  }
+  .site-nav.scrolled{background:rgba(252,254,253,.82); box-shadow:0 18px 50px rgba(47,62,70,.14);}
+  .nav-brand{display:flex; align-items:center; gap:11px; min-width:max-content;}
+  .brand-mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#7fa79b,var(--accent) 60%,var(--accent-deep));box-shadow:0 8px 18px var(--accent-soft);}
+  .brand-mark svg{width:20px;height:20px;}
+  .brand-txt{line-height:1.15;}
+  .brand-txt strong{display:block;font-size:13px;letter-spacing:.16em;font-weight:750;}
+  .brand-txt span{display:block;font-size:8.5px;letter-spacing:.14em;color:var(--ink-3);margin-top:2px;}
+  .nav-links{display:flex; align-items:center; gap:2px; flex:1;}
+  .nav-links a{padding:8px 12px;border-radius:9px;font-size:11.5px;color:var(--ink-2);font-weight:600;transition:all .2s var(--ease);}
+  .nav-links a:hover{background:rgba(47,62,70,.055);color:var(--ink);}
+  .nav-links a.active{background:var(--accent-soft);color:var(--accent-deep);}
+  .nav-actions{display:flex;align-items:center;gap:9px;margin-left:auto;}
+  .accent-dots{display:flex;align-items:center;gap:6px;padding:4px 7px;border-radius:99px;background:rgba(255,255,255,.45);border:1px solid rgba(47,62,70,.06);}
+  .accent-dot{width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:var(--dot);cursor:pointer;padding:0;position:relative;transition:transform .2s var(--ease),box-shadow .2s var(--ease);}
+  .accent-dot:hover{transform:scale(1.16);}
+  .accent-dot.on{box-shadow:0 0 0 3px rgba(47,62,70,.14);}
+  .nav-cta{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:10px;background:linear-gradient(135deg,#6e9b8e,var(--accent) 62%,var(--accent-deep));color:#fff;font-size:11px;font-weight:700;box-shadow:0 9px 20px var(--accent-soft);transition:transform .2s var(--ease),box-shadow .2s var(--ease);}
+  .nav-cta:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgba(91,139,126,.26);}
+  .nav-cta svg{width:13px;height:13px;}
+  .nav-menu{display:none;width:36px;height:36px;border:1px solid var(--line-ink);border-radius:10px;background:rgba(255,255,255,.5);place-items:center;color:var(--ink-2);}
+
+  /* ============================================================ Hero */
+  main{padding-top:112px;}
+  .hero{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(420px,.97fr);gap:clamp(30px,5vw,74px);align-items:center;padding:34px 0 54px;min-height:650px;}
+  .eyebrow{display:flex;align-items:center;gap:11px;font-size:10.5px;letter-spacing:.2em;color:var(--ink-3);font-weight:700;}
+  .eyebrow::before{content:"";width:32px;height:1px;background:rgba(47,62,70,.32);}
+  .hero h1{font-size:clamp(40px,4.8vw,76px);line-height:1.07;letter-spacing:-.05em;font-weight:770;margin:20px 0 16px;color:#28373e;}
+  .hero h1 .accent{display:block;color:var(--accent);font-family:var(--serif);font-style:italic;font-weight:500;letter-spacing:-.025em;transition:color .35s var(--ease);}
+  .hero h1 .dot{color:var(--rose-deep);}
+  .hero-sub{max-width:560px;color:var(--ink-2);font-size:13.5px;line-height:1.85;}
+  .hero-sub b{color:var(--ink);font-weight:650;}
+  .hero-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:24px;}
+  .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:11px;border:1px solid transparent;background:transparent;font-size:11.5px;font-weight:700;letter-spacing:.01em;transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease),color .18s var(--ease);}
+  .btn svg{width:14px;height:14px;}
+  .btn:active{transform:translateY(1px) scale(.995);}
+  .btn-primary{background:linear-gradient(135deg,#6e9b8e,var(--accent) 62%,var(--accent-deep));color:#fff;box-shadow:0 10px 24px var(--accent-soft);}
+  .btn-primary:hover{box-shadow:0 14px 30px rgba(91,139,126,.26);transform:translateY(-1px);}
+  .btn-rose{background:linear-gradient(135deg,#f2c3ca,#ebaeb7);color:#7d434d;box-shadow:0 8px 18px rgba(235,174,183,.22);}
+  .btn-ghost{background:rgba(255,255,255,.48);border-color:rgba(47,62,70,.13);color:var(--ink-2);}
+  .btn-ghost:hover{background:rgba(255,255,255,.72);color:var(--ink);border-color:rgba(47,62,70,.2);}
+  .btn-soft{background:var(--accent-soft);color:var(--accent-deep);}
+  .btn-sm{height:32px;padding:0 11px;border-radius:9px;font-size:10.5px;}
+  .ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.45);pointer-events:none;animation:ripple .6s ease-out forwards;}
+  @keyframes ripple{to{transform:scale(3.2);opacity:0;}}
+  .hero-stats{display:flex;gap:9px;flex-wrap:wrap;margin-top:24px;}
+  .hero-stat{display:flex;align-items:baseline;gap:7px;padding:9px 14px;border-radius:13px;background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.66);box-shadow:var(--shadow-xs);}
+  .hero-stat strong{font-size:18px;font-weight:760;letter-spacing:-.03em;}
+  .hero-stat span{font-size:9.5px;color:var(--ink-3);}
+  .palette-row{display:flex;gap:8px;margin-top:28px;flex-wrap:wrap;}
+  .swatch{width:82px;padding:7px;border-radius:12px;background:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.58);cursor:pointer;transition:transform .22s var(--ease),background .22s var(--ease),box-shadow .22s var(--ease);position:relative;}
+  .swatch:hover{transform:translateY(-3px);background:rgba(255,255,255,.64);box-shadow:var(--shadow-sm);}
+  .swatch i{display:block;height:34px;border-radius:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35);transition:transform .3s var(--ease);}
+  .swatch:hover i{transform:scale(1.03);}
+  .swatch b{display:block;margin-top:5px;font-size:9px;font-weight:700;letter-spacing:.02em;color:var(--ink-2);}
+  .swatch span{display:block;font-size:7.5px;color:var(--ink-3);letter-spacing:.03em;}
+  .swatch::after{content:"复制";position:absolute;top:6px;right:7px;font-size:7px;color:#fff;opacity:0;transition:opacity .2s;background:rgba(47,62,70,.55);padding:1px 4px;border-radius:4px;}
+  .swatch:hover::after{opacity:1;}
+  .type-row{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+  .type-card{display:flex;align-items:baseline;gap:9px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.55);}
+  .type-card b{font-size:15px;font-weight:730;letter-spacing:-.02em;}
+  .type-card span{font-size:8.5px;color:var(--ink-3);}
+  .type-serif{font-family:var(--serif);font-style:italic;font-weight:500;}
+
+  /* Hero login */
+  .hero-stage{position:relative;display:flex;flex-direction:column;align-items:center;perspective:1200px;}
+  .login-stage{position:relative;display:flex;justify-content:center;padding:22px 18px;width:100%;transform-style:preserve-3d;}
+  .login-card{
+    position:relative;z-index:2;width:min(100%,404px);padding:27px 30px 23px;border-radius:30px;
+    background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.82);
+    backdrop-filter:blur(30px) saturate(120%);-webkit-backdrop-filter:blur(30px) saturate(120%);
+    box-shadow:0 36px 80px rgba(47,62,70,.17), inset 0 1px 0 rgba(255,255,255,.75);
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .4s var(--ease), box-shadow .4s var(--ease);
+    will-change:transform;
+  }
+  .login-card:hover{box-shadow:0 40px 90px rgba(47,62,70,.2);}
+  .lc-brand{display:flex;align-items:center;gap:9px;margin-bottom:20px;}
+  .lc-mark{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#7fa79b,var(--accent) 60%,var(--accent-deep));}
+  .lc-mark svg{width:18px;height:18px;}
+  .lc-brand b{font-size:12px;letter-spacing:.13em;font-weight:750;}
+  .lc-brand span{font-size:8.5px;color:var(--ink-3);margin-left:auto;letter-spacing:.06em;}
+  .lc-title{font-size:23px;font-weight:770;letter-spacing:-.035em;color:#2b3a41;}
+  .lc-sub{font-size:10px;color:var(--ink-3);margin-top:4px;margin-bottom:16px;}
+  .lc-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:12px;background:rgba(47,62,70,.06);border:1px solid rgba(255,255,255,.5);margin-bottom:14px;}
+  .lc-tab{height:32px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:10px;color:var(--ink-2);border-radius:8px;font-weight:650;border:0;background:transparent;transition:all .2s var(--ease);}
+  .lc-tab svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .lc-tab.on{background:rgba(255,255,255,.88);color:var(--accent-deep);box-shadow:0 3px 10px rgba(47,62,70,.08);}
+  .lc-label{font-size:9px;font-weight:700;color:var(--ink-2);margin-bottom:5px;letter-spacing:.03em;}
+  .lc-input{height:37px;border-radius:10px;border:1px solid rgba(47,62,70,.12);background:rgba(255,255,255,.62);display:flex;align-items:center;gap:8px;padding:0 11px;margin-bottom:11px;transition:border-color .2s,box-shadow .2s;}
+  .lc-input:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .lc-input svg{width:13px;height:13px;fill:none;stroke:var(--ink-3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+  .lc-input input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:10.5px;color:var(--ink);}
+  .lc-input input::placeholder{color:var(--ink-3);}
+  .lc-eye{border:0;background:transparent;padding:2px;color:var(--ink-3);display:grid;place-items:center;}
+  .lc-eye svg{width:14px;height:14px;}
+  .lc-row{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;}
+  .lc-check{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--ink-2);}
+  .lc-check input{accent-color:var(--accent);width:12px;height:12px;}
+  .lc-forgot{border:0;background:transparent;font-size:9px;color:var(--accent-deep);font-weight:650;}
+  .lc-btn{width:100%;height:40px;border:0;border-radius:11px;background:linear-gradient(135deg,#6e9b8e,var(--accent) 62%,var(--accent-deep));color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;box-shadow:0 10px 22px var(--accent-soft);transition:transform .18s var(--ease),box-shadow .18s var(--ease),opacity .2s;}
+  .lc-btn:hover{transform:translateY(-1px);box-shadow:0 14px 28px rgba(91,139,126,.28);}
+  .lc-btn:disabled{opacity:.7;cursor:wait;transform:none;}
+  .lc-btn svg{width:13px;height:13px;}
+  .lc-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:13px;padding-top:12px;border-top:1px dashed rgba(47,62,70,.14);}
+  .lc-chip{height:24px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:6px;background:rgba(255,255,255,.5);border:1px solid rgba(47,62,70,.07);font-size:7.5px;color:var(--ink-2);font-weight:650;white-space:nowrap;transition:all .2s;}
+  .lc-chip:hover{background:rgba(255,255,255,.78);border-color:var(--accent);color:var(--accent-deep);}
+  .lc-chip i{width:4px;height:4px;border-radius:50%;background:var(--accent);}
+  .lc-chip:nth-child(2) i{background:var(--blue-deep);}
+  .lc-chip:nth-child(3) i{background:var(--rose-deep);}
+  .lc-foot{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:11px;font-size:7.5px;color:var(--ink-3);}
+  .float-chip{position:absolute;z-index:3;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);backdrop-filter:blur(22px);box-shadow:0 18px 40px rgba(47,62,70,.15);padding:10px 12px;transition:transform .4s var(--ease);}
+  .float-chip small{display:block;font-size:7px;letter-spacing:.1em;color:var(--ink-3);font-weight:700;}
+  .float-chip b{display:block;font-size:11px;margin-top:2px;}
+  .float-chip span{display:block;font-size:7.5px;color:var(--ink-2);margin-top:1px;}
+  .chip-a{left:-6px;top:0;width:145px;transform:rotate(-2.5deg) translate3d(calc(var(--px)*18px),calc(var(--py)*14px),0);}
+  .chip-b{right:-6px;bottom:16px;width:158px;transform:rotate(2deg) translate3d(calc(var(--px)*-20px),calc(var(--py)*-16px),0);}
+  .chip-b .spark{color:var(--accent);font-size:14px;line-height:1;margin-bottom:2px;}
+  .hero-caption{font-size:9.5px;color:var(--ink-3);letter-spacing:.06em;margin-top:2px;}
+  .hero-caption b{color:var(--accent-deep);font-weight:700;}
+
+  /* ============================================================ Sections */
+  .section{padding:78px 0; scroll-margin-top:102px;}
+  .section-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:30px;flex-wrap:wrap;}
+  .section-head .st-left{display:flex;align-items:baseline;gap:14px;}
+  .section-num{font-size:10px;font-weight:750;letter-spacing:.16em;color:var(--rose-deep);}
+  .section-head h2{font-size:clamp(26px,2.5vw,34px);font-weight:760;letter-spacing:-.035em;}
+  .section-head p{margin-left:auto;font-size:10.5px;color:var(--ink-3);letter-spacing:.08em;text-transform:uppercase;}
+  .section-line{height:1px;flex:1;background:linear-gradient(90deg,rgba(47,62,70,.16),transparent);margin:0 0 7px;min-width:40px;}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease);}
+  .reveal.in{opacity:1;transform:none;}
+  .reveal[data-delay="1"]{transition-delay:.08s;}
+  .reveal[data-delay="2"]{transition-delay:.16s;}
+  .reveal[data-delay="3"]{transition-delay:.24s;}
+
+  .principle-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px;}
+  .principle{position:relative;overflow:hidden;padding:22px;border-radius:var(--r-lg);background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.68);transition:transform .28s var(--ease),background .28s var(--ease),box-shadow .28s var(--ease);}
+  .principle:hover{transform:translateY(-4px);background:rgba(255,255,255,.66);box-shadow:var(--shadow-sm);}
+  .principle::after{content:"";position:absolute;right:-30px;top:-38px;width:110px;height:110px;border-radius:50%;background:var(--accent-soft);opacity:.5;transition:transform .4s var(--ease);}
+  .principle:hover::after{transform:scale(1.2);}
+  .principle .p-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);color:var(--accent-deep);margin-bottom:14px;}
+  .principle .p-ico svg{width:18px;height:18px;}
+  .principle h3{font-size:15px;font-weight:720;letter-spacing:-.015em;}
+  .principle p{margin-top:7px;font-size:11.5px;line-height:1.75;color:var(--ink-2);}
+  .principle small{display:inline-flex;margin-top:14px;font-size:8.5px;letter-spacing:.13em;color:var(--ink-3);font-weight:700;}
+
+  .language-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px;}
+  .panel{padding:22px;border-radius:var(--r-lg);}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .panel-head b{font-size:11px;font-weight:720;letter-spacing:.04em;}
+  .panel-head span{font-size:8.5px;color:var(--ink-3);letter-spacing:.12em;}
+  .palette-bars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .palette-bar{border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.5);cursor:pointer;transition:transform .2s var(--ease);}
+  .palette-bar:hover{transform:translateY(-2px);}
+  .palette-bar i{display:block;height:58px;transition:height .3s var(--ease);}
+  .palette-bar:hover i{height:66px;}
+  .palette-bar b{display:block;padding:6px 7px;background:rgba(255,255,255,.4);font-size:8px;font-weight:700;}
+  .palette-bar span{display:block;padding:0 7px 6px;background:rgba(255,255,255,.4);font-size:7px;color:var(--ink-3);}
+  .accent-switch{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line-ink);}
+  .accent-switch span{font-size:9px;color:var(--ink-3);margin-right:2px;}
+  .accent-option{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(47,62,70,.1);background:rgba(255,255,255,.38);font-size:8.5px;font-weight:650;color:var(--ink-2);transition:all .2s;}
+  .accent-option i{width:9px;height:9px;border-radius:50%;background:var(--dot);}
+  .accent-option.on{background:rgba(255,255,255,.82);border-color:var(--dot);color:var(--ink);box-shadow:var(--shadow-xs);}
+  .type-panel{display:flex;flex-direction:column;gap:12px;}
+  .type-sample{padding-bottom:12px;border-bottom:1px solid var(--line-ink);}
+  .type-sample:last-child{border-bottom:0;padding-bottom:0;}
+  .type-sample small{display:block;font-size:8px;letter-spacing:.12em;color:var(--ink-3);font-weight:700;margin-bottom:3px;}
+  .type-sample .big{font-family:var(--serif);font-style:italic;font-size:30px;font-weight:500;color:var(--accent-deep);line-height:1.2;}
+  .type-sample .mid{font-size:16px;font-weight:720;letter-spacing:-.02em;}
+  .type-sample .small{font-size:10px;color:var(--ink-2);line-height:1.7;}
+
+  /* ============================================================ Showcase */
+  .showcase-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:16px;}
+  .role-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:13px;background:rgba(47,62,70,.055);border:1px solid rgba(255,255,255,.5);}
+  .role-tab{display:flex;align-items:center;gap:6px;height:36px;padding:0 13px;border-radius:9px;border:0;background:transparent;color:var(--ink-2);font-size:10.5px;font-weight:700;transition:all .22s var(--ease);}
+  .role-tab svg{width:14px;height:14px;}
+  .role-tab:hover{color:var(--ink);}
+  .role-tab.on{background:rgba(255,255,255,.9);color:var(--accent-deep);box-shadow:0 3px 10px rgba(47,62,70,.08);}
+  .role-meta{max-width:570px;text-align:right;}
+  .role-meta b{display:block;font-size:12px;font-weight:720;}
+  .role-meta span{display:block;margin-top:3px;font-size:10px;line-height:1.65;color:var(--ink-3);}
+  .stage-shell{border-radius:var(--r-xl);overflow:hidden;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.82);backdrop-filter:blur(26px);box-shadow:0 30px 70px rgba(47,62,70,.14);transition:background .35s var(--ease),border-color .35s var(--ease);}
+  .stage-chrome{height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid rgba(47,62,70,.07);background:rgba(255,255,255,.5);}
+  .chrome-dots{display:flex;gap:5px;flex:none;}
+  .chrome-dots i{width:8px;height:8px;border-radius:50%;background:#d8a7ad;}
+  .chrome-dots i:nth-child(2){background:#d6c38e;}
+  .chrome-dots i:nth-child(3){background:#8fb9a8;}
+  .stage-url{flex:1;max-width:420px;height:24px;display:flex;align-items:center;gap:5px;padding:0 10px;border-radius:7px;background:rgba(47,62,70,.05);font-size:8.5px;color:var(--ink-3);letter-spacing:.02em;overflow:hidden;white-space:nowrap;}
+  .stage-url b{color:var(--ink-2);font-weight:650;}
+  .stage-actions{display:flex;align-items:center;gap:5px;margin-left:auto;}
+  .stage-btn{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border:1px solid rgba(47,62,70,.09);border-radius:7px;background:rgba(255,255,255,.48);font-size:8.5px;font-weight:650;color:var(--ink-2);transition:all .2s;}
+  .stage-btn:hover{background:rgba(255,255,255,.8);color:var(--ink);}
+  .stage-btn svg{width:11px;height:11px;}
+  .stage-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .stage-link{display:inline-flex;align-items:center;gap:4px;height:27px;padding:0 9px;border-radius:7px;background:var(--accent-soft);color:var(--accent-deep);font-size:8.5px;font-weight:700;}
+  .stage-link:hover{background:rgba(91,139,126,.22);}
+  .stage-link svg{width:11px;height:11px;}
+
+  .app-preview{
+    --av-bg:#f3f8f5; --av-surface:rgba(255,255,255,.86); --av-surface-2:#edf4f0; --av-surface-3:#e4eee9;
+    --av-text:#2f3e46; --av-muted:#7d8e89; --av-line:rgba(47,62,70,.08); --av-shadow:0 4px 14px rgba(47,62,70,.045);
+    --av-blue:#7fa3be; --av-rose:#c58f9a; --av-sand:#b9a878;
+    display:flex; flex-direction:column; background:var(--av-bg); color:var(--av-text);
+    min-height:600px; transition:background .35s var(--ease),color .35s var(--ease);
+  }
+  .app-preview[data-dark="1"]{
+    --av-bg:#111a17; --av-surface:rgba(26,37,33,.92); --av-surface-2:#202c28; --av-surface-3:#283632;
+    --av-text:#e9f1ed; --av-muted:#a8bab3; --av-line:rgba(255,255,255,.1); --av-shadow:0 6px 18px rgba(0,0,0,.16);
+    --av-blue:#8fb4d1; --av-rose:#dca3ad; --av-sand:#cdbb8d;
+    --accent-deep:color-mix(in srgb,var(--accent) 56%,#fff);
+  }
+  .app-preview[data-dark="1"] .av-mini-btn.danger{background:rgba(239,170,177,.12);color:#efaab1;border-color:transparent;}
+  .app-preview[data-dark="1"] .av-mini-btn.primary{color:#0f1916;}
+  .app-body{display:grid;grid-template-columns:186px minmax(0,1fr);flex:1;min-height:0;}
+  .app-side{display:flex;flex-direction:column;gap:10px;padding:15px 11px;background:color-mix(in srgb,var(--av-surface) 72%,transparent);border-right:1px solid var(--av-line);}
+  .app-brand{display:flex;align-items:center;gap:8px;padding:0 6px 9px;}
+  .app-brand-mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#7fa79b,var(--accent) 60%,var(--accent-deep));}
+  .app-brand-mark svg{width:16px;height:16px;}
+  .app-brand b{font-size:10px;letter-spacing:.15em;font-weight:750;color:var(--av-text);}
+  .app-user{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:10px;background:color-mix(in srgb,var(--av-surface) 65%,transparent);border:1px solid var(--av-line);}
+  .app-avatar{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:9px;font-weight:750;background:var(--accent-soft);color:var(--accent-deep);flex:none;}
+  .app-user-info{min-width:0;line-height:1.25;}
+  .app-user-info strong{display:block;font-size:9.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .app-user-info span{display:block;font-size:7.5px;color:var(--av-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .app-nav{flex:1;display:flex;flex-direction:column;gap:2px;padding-top:4px;overflow:auto;}
+  .app-nav-label{font-size:7px;letter-spacing:.14em;color:var(--av-muted);font-weight:700;padding:8px 9px 4px;}
+  .app-nav-btn{position:relative;display:flex;align-items:center;gap:8px;height:33px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--av-muted);font-size:10px;font-weight:600;text-align:left;transition:background .2s,color .2s;}
+  .app-nav-btn svg{width:14px;height:14px;flex:none;opacity:.85;}
+  .app-nav-btn:hover{background:color-mix(in srgb,var(--av-surface-2) 70%,transparent);color:var(--av-text);}
+  .app-nav-btn.on{background:var(--accent);color:#fff;box-shadow:0 7px 16px var(--accent-soft);}
+  .app-nav-btn.on svg{opacity:1;}
+  .app-nav-badge{margin-left:auto;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#cf8f99;color:#fff;font-size:7.5px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;}
+  .app-side-foot{display:flex;flex-direction:column;gap:2px;padding-top:8px;border-top:1px solid var(--av-line);}
+  .app-side-foot button{display:flex;align-items:center;gap:8px;height:30px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:var(--av-muted);font-size:9.5px;text-align:left;}
+  .app-side-foot button svg{width:14px;height:14px;flex:none;opacity:.8;}
+  .app-side-foot button:hover{background:color-mix(in srgb,var(--av-surface-2) 70%,transparent);color:var(--av-text);}
+  .app-main{display:flex;flex-direction:column;min-width:0;}
+  .app-topbar{height:48px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--av-line);background:color-mix(in srgb,var(--av-surface) 55%,transparent);}
+  .app-crumb{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--av-muted);}
+  .app-crumb b{color:var(--av-text);font-weight:700;}
+  .app-crumb svg{width:12px;height:12px;opacity:.65;}
+  .app-tools{margin-left:auto;display:flex;align-items:center;gap:7px;}
+  .app-term{height:20px;padding:0 8px;display:inline-flex;align-items:center;border-radius:99px;background:var(--accent-soft);color:var(--accent-deep);font-size:8px;font-weight:700;}
+  .app-icon{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--av-muted);position:relative;}
+  .app-icon svg{width:12px;height:12px;}
+  .app-icon .dot{position:absolute;top:3px;right:3px;width:4px;height:4px;border-radius:50%;background:#cf8f99;border:1px solid var(--av-bg);}
+  .app-top-avatar{width:23px;height:23px;border-radius:7px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-deep);font-size:8.5px;font-weight:750;}
+  .app-view{flex:1;min-height:0;overflow:auto;padding:16px 18px 20px;scrollbar-width:thin;scrollbar-color:var(--av-surface-3) transparent;}
+  .av-page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .av-eyebrow{font-size:7px;letter-spacing:.16em;color:var(--av-muted);font-weight:750;}
+  .av-page-head h3{font-size:18px;font-weight:750;letter-spacing:-.03em;margin-top:3px;color:var(--av-text);}
+  .av-page-head p{font-size:8.5px;color:var(--av-muted);margin-top:3px;}
+  .av-head-actions{display:flex;align-items:center;gap:6px;}
+  .av-pill{height:22px;padding:0 8px;border-radius:99px;background:var(--av-surface-2);border:1px solid var(--av-line);display:inline-flex;align-items:center;font-size:8px;font-weight:650;color:var(--av-muted);}
+  .av-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px;}
+  .av-kpi{padding:11px 12px;border-radius:11px;background:var(--av-surface);border:1px solid var(--av-line);box-shadow:var(--av-shadow);min-width:0;}
+  .av-kpi small{display:flex;align-items:center;justify-content:space-between;font-size:7.5px;color:var(--av-muted);font-weight:650;gap:4px;}
+  .av-kpi small svg{width:12px;height:12px;color:var(--accent);}
+  .av-kpi b{display:block;font-size:18px;font-weight:760;letter-spacing:-.04em;margin-top:5px;color:var(--av-text);}
+  .av-kpi b em{font-style:normal;font-size:8px;color:var(--av-muted);font-weight:600;letter-spacing:0;margin-left:2px;}
+  .av-kpi span{display:block;font-size:7px;color:var(--av-muted);margin-top:2px;}
+  .av-grid-2{display:grid;grid-template-columns:1.25fr .75fr;gap:9px;margin-bottom:10px;}
+  .av-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:10px;}
+  .av-panel{background:var(--av-surface);border:1px solid var(--av-line);border-radius:12px;padding:12px 13px;box-shadow:var(--av-shadow);min-width:0;}
+  .av-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;}
+  .av-panel-head b{font-size:9px;font-weight:720;color:var(--av-text);}
+  .av-panel-head span{font-size:7.5px;color:var(--av-muted);}
+  .av-panel-head button{border:0;background:transparent;font-size:7.5px;color:var(--accent-deep);font-weight:650;}
+  .av-list{display:flex;flex-direction:column;}
+  .av-list-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--av-line);}
+  .av-list-row:last-child{border-bottom:0;}
+  .av-list-row:first-child{padding-top:0;}
+  .av-list-dot{width:17px;height:17px;border-radius:5px;background:var(--accent-soft);color:var(--accent-deep);display:grid;place-items:center;flex:none;}
+  .av-list-dot svg{width:9px;height:9px;}
+  .av-list-main{min-width:0;flex:1;line-height:1.3;}
+  .av-list-main strong{display:block;font-size:8.5px;font-weight:650;color:var(--av-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .av-list-main span{display:block;font-size:7px;color:var(--av-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .av-list-side{font-size:7.5px;color:var(--av-muted);text-align:right;flex:none;}
+  .av-table{width:100%;border-collapse:collapse;font-size:8px;}
+  .av-table th{text-align:left;font-size:7px;letter-spacing:.04em;color:var(--av-muted);font-weight:700;padding:5px 5px;border-bottom:1px solid var(--av-line);white-space:nowrap;}
+  .av-table td{padding:6px 5px;border-bottom:1px solid var(--av-line);color:var(--av-text);white-space:nowrap;}
+  .av-table tr:last-child td{border-bottom:0;}
+  .av-table tbody tr{cursor:pointer;transition:background .16s;}
+  .av-table tbody tr:hover{background:color-mix(in srgb,var(--accent-soft) 45%,transparent);}
+  .av-table .num{text-align:right;}
+  .av-badge{display:inline-flex;align-items:center;gap:3px;height:17px;padding:0 6px;border-radius:99px;font-size:7px;font-weight:700;background:var(--av-surface-2);color:var(--av-muted);white-space:nowrap;}
+  .av-badge::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor;}
+  .av-badge.good{background:rgba(91,139,126,.14);color:#467568;}
+  .av-badge.warn{background:rgba(200,168,106,.2);color:#8b7346;}
+  .av-badge.bad{background:rgba(201,141,149,.18);color:#a5626e;}
+  .av-badge.info{background:rgba(127,163,190,.2);color:#4c7099;}
+  .app-preview[data-dark="1"] .av-badge.good{color:#8fd0bc;}
+  .app-preview[data-dark="1"] .av-badge.warn{color:#e0c28a;}
+  .app-preview[data-dark="1"] .av-badge.bad{color:#efaab1;}
+  .app-preview[data-dark="1"] .av-badge.info{color:#a5c9e6;}
+  .av-progress-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:7.5px;color:var(--av-muted);}
+  .av-progress-row span{width:52px;flex:none;}
+  .av-progress{flex:1;height:5px;border-radius:99px;background:var(--av-surface-3);overflow:hidden;}
+  .av-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#7fa79b,var(--accent));transition:width .7s var(--ease);}
+  .av-progress-row b{width:30px;text-align:right;font-size:7.5px;color:var(--av-text);font-weight:650;}
+  .av-week{display:flex;flex-direction:column;}
+  .av-week-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--av-line);}
+  .av-week-row:last-child{border-bottom:0;}
+  .av-week-day{width:37px;flex:none;text-align:center;font-size:7px;color:var(--av-muted);}
+  .av-week-day b{display:block;font-size:8px;color:var(--av-text);}
+  .av-week-main{min-width:0;flex:1;line-height:1.3;}
+  .av-week-main strong{display:block;font-size:8.5px;font-weight:650;}
+  .av-week-main span{display:block;font-size:7px;color:var(--av-muted);}
+  .av-week-side{flex:none;}
+
+  .av-timetable{display:grid;grid-template-columns:42px repeat(5,1fr);grid-template-rows:22px repeat(4,38px);border:1px solid var(--av-line);border-radius:9px;overflow:hidden;background:var(--av-surface);min-width:520px;}
+  .av-tt-corner{background:var(--av-surface-2);border-right:1px solid var(--av-line);border-bottom:1px solid var(--av-line);}
+  .av-tt-dow{display:flex;align-items:center;justify-content:center;background:var(--av-surface-2);border-right:1px solid var(--av-line);border-bottom:1px solid var(--av-line);font-size:7px;font-weight:700;color:var(--av-muted);}
+  .av-tt-dow:last-child{border-right:0;}
+  .av-tt-time{display:flex;align-items:center;justify-content:center;background:var(--av-surface-2);border-right:1px solid var(--av-line);border-bottom:1px solid var(--av-line);font-size:6.5px;color:var(--av-muted);}
+  .av-tt-cell{border-right:1px solid var(--av-line);border-bottom:1px solid var(--av-line);background:color-mix(in srgb,var(--av-surface) 55%,transparent);}
+  .av-tt-cell.alt{background:var(--av-surface-2);}
+  .av-tt-cell.last{border-right:0;}
+  .av-tt-course{margin:2px 3px;padding:4px 5px;border-radius:5px;background:color-mix(in srgb,var(--cc) 18%,var(--av-surface));border-left:2px solid var(--cc);overflow:hidden;cursor:pointer;transition:transform .16s,box-shadow .16s;}
+  .av-tt-course:hover{transform:translateY(-1px);box-shadow:0 2px 8px rgba(47,62,70,.12);}
+  .av-tt-course b{display:block;font-size:7px;font-weight:700;color:var(--av-text);line-height:1.25;}
+  .av-tt-course span{display:block;font-size:6px;color:var(--av-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+  .av-course-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+  .av-course{padding:11px;border-radius:10px;background:var(--av-surface);border:1px solid var(--av-line);box-shadow:var(--av-shadow);display:flex;flex-direction:column;gap:7px;transition:border-color .2s,transform .2s,box-shadow .2s;}
+  .av-course:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(47,62,70,.08);}
+  .av-course.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--av-line));background:linear-gradient(180deg,var(--accent-soft),var(--av-surface));}
+  .av-course-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+  .av-course-code{font-size:6.5px;letter-spacing:.08em;color:var(--av-muted);font-weight:700;}
+  .av-course h4{font-size:10.5px;font-weight:720;margin-top:2px;color:var(--av-text);}
+  .av-course-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:7px;color:var(--av-muted);}
+  .av-course-meta span{display:flex;align-items:center;gap:3px;}
+  .av-course-meta svg{width:8px;height:8px;}
+  .av-course-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;}
+  .av-course-foot small{font-size:6.5px;color:var(--av-muted);}
+  .av-chip-filter{display:flex;gap:4px;margin-bottom:9px;flex-wrap:wrap;}
+  .av-chip{border:1px solid var(--av-line);background:var(--av-surface);color:var(--av-muted);height:22px;padding:0 8px;border-radius:99px;font-size:7px;font-weight:650;transition:all .18s;}
+  .av-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .av-mini-btn{height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--av-line);background:var(--av-surface);color:var(--av-muted);font-size:7px;font-weight:650;transition:all .18s;white-space:nowrap;}
+  .av-mini-btn:hover{color:var(--av-text);border-color:var(--av-muted);}
+  .av-mini-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+  .av-mini-btn.primary:hover{background:var(--accent-deep);}
+  .av-mini-btn.danger{background:rgba(201,141,149,.14);border-color:transparent;color:#a5626e;}
+  .av-mini-btn:disabled{opacity:.55;cursor:default;}
+  .av-score-input{width:48px;height:24px;border:1px solid var(--av-line);border-radius:5px;background:var(--av-surface);color:var(--av-text);text-align:center;font-size:8px;outline:none;transition:border-color .2s,box-shadow .2s;}
+  .av-score-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+  .av-detail-row td{background:var(--av-surface-2);font-size:7px;color:var(--av-muted);padding:0;}
+  .av-detail-row .detail-inner{padding:9px 10px;display:flex;gap:16px;flex-wrap:wrap;}
+  .av-detail-row .detail-inner b{color:var(--av-text);}
+  .av-bars{display:flex;align-items:flex-end;gap:5px;height:66px;padding:4px 2px 0;}
+  .av-bars i{flex:1;min-width:10px;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#8fb9a8,var(--accent));transition:height .6s var(--ease);}
+  .av-bars i:nth-child(2n){background:linear-gradient(180deg,#a9c9e0,var(--av-blue));}
+  .av-bars i:nth-child(3n){background:linear-gradient(180deg,#e6c3ca,var(--av-rose));}
+  .av-axis{display:flex;margin-top:4px;font-size:6px;color:var(--av-muted);}
+  .av-axis span{flex:1;text-align:center;}
+  .av-donut-wrap{display:flex;align-items:center;gap:12px;}
+  .av-donut{width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--accent) 0 47%,var(--av-blue) 47% 72%,var(--av-rose) 72% 88%,#d8c79e 88% 100%);position:relative;flex:none;}
+  .av-donut::after{content:"";position:absolute;inset:16px;border-radius:50%;background:var(--av-surface);}
+  .av-donut b{position:absolute;inset:0;display:grid;place-items:center;z-index:1;font-size:13px;font-weight:760;color:var(--av-text);}
+  .av-legend{display:flex;flex-direction:column;gap:5px;font-size:7px;color:var(--av-muted);}
+  .av-legend span{display:flex;align-items:center;gap:4px;}
+  .av-legend i{width:5px;height:5px;border-radius:2px;background:var(--c);}
+  .av-rating{display:flex;align-items:center;gap:9px;}
+  .av-rating .big{font-size:25px;font-weight:760;letter-spacing:-.04em;color:var(--av-text);}
+  .av-stars{display:inline-flex;gap:1px;color:#d8b36b;}
+  .av-stars svg{width:10px;height:10px;fill:currentColor;stroke:none;}
+  .av-star-btn{border:0;background:transparent;padding:0;color:var(--av-line);display:inline-grid;place-items:center;transition:transform .15s,color .15s;}
+  .av-star-btn svg{width:13px;height:13px;fill:currentColor;stroke:none;}
+  .av-star-btn.on{color:#d8b36b;}
+  .av-star-btn:hover{transform:scale(1.14);}
+  .av-rate-row{display:flex;align-items:center;gap:7px;margin:7px 0;}
+  .av-rate-row small{font-size:7px;color:var(--av-muted);}
+  .av-comment{padding:8px 9px;border-radius:8px;background:var(--av-surface-2);font-size:7.5px;line-height:1.6;color:var(--av-muted);}
+  .av-comment b{color:var(--av-text);}
+  .av-eval-card{padding:11px;border-radius:10px;background:var(--av-surface);border:1px solid var(--av-line);box-shadow:var(--av-shadow);display:flex;flex-direction:column;gap:7px;}
+  .av-eval-card.done{border-color:color-mix(in srgb,var(--accent) 45%,var(--av-line));}
+  .av-eval-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;}
+  .av-eval-head b{font-size:9.5px;}
+  .av-eval-head span{font-size:7px;color:var(--av-muted);}
+  .av-input{width:100%;height:30px;border:1px solid var(--av-line);border-radius:6px;background:var(--av-surface);color:var(--av-text);font-size:8px;padding:0 8px;outline:none;}
+  .av-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft);}
+  .av-select{height:30px;border:1px solid var(--av-line);border-radius:6px;background:var(--av-surface);color:var(--av-text);font-size:8px;padding:0 7px;outline:none;}
+  .av-approve-card{padding:11px;border-radius:10px;background:var(--av-surface);border:1px solid var(--av-line);box-shadow:var(--av-shadow);margin-bottom:8px;}
+  .av-approve-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+  .av-approve-head b{font-size:9.5px;}
+  .av-approve-head span{font-size:7px;color:var(--av-muted);}
+  .av-approve-meta{margin-top:5px;font-size:7.5px;color:var(--av-muted);line-height:1.6;}
+  .av-approve-foot{display:flex;align-items:center;gap:5px;margin-top:8px;}
+  .av-rule{display:flex;gap:6px;padding:8px 9px;border-radius:8px;background:rgba(127,163,190,.14);color:#4c7099;font-size:7.5px;line-height:1.55;margin-top:8px;}
+  .app-preview[data-dark="1"] .av-rule{color:#a5c9e6;}
+  .av-rule svg{width:10px;height:10px;flex:none;margin-top:1px;}
+  .av-conflict{display:none;margin-top:8px;}
+  .av-conflict.show{display:block;animation:fadeUp .3s var(--ease);}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+  .av-empty{padding:20px;text-align:center;font-size:8px;color:var(--av-muted);}
+
+  .role-features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  .role-feature{display:flex;align-items:center;gap:9px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);transition:background .2s,transform .2s;}
+  .role-feature:hover{background:rgba(255,255,255,.64);transform:translateY(-2px);}
+  .role-feature .rf-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-deep);flex:none;}
+  .role-feature .rf-ico svg{width:14px;height:14px;}
+  .role-feature b{display:block;font-size:10px;font-weight:700;}
+  .role-feature span{display:block;font-size:8px;color:var(--ink-3);margin-top:1px;}
+  .interaction-hint{margin-top:12px;text-align:center;font-size:9px;color:var(--ink-3);letter-spacing:.03em;}
+  .interaction-hint b{color:var(--accent-deep);font-weight:700;}
+
+  /* Fullscreen */
+  body.theater-open{overflow:hidden;}
+  .stage-shell.theater{position:fixed;inset:18px;z-index:400;width:auto;max-width:none;display:flex;flex-direction:column;background:rgba(251,253,252,.94);box-shadow:0 40px 100px rgba(20,30,27,.35);}
+  .stage-shell.theater .app-preview{flex:1;min-height:0;}
+  .stage-shell.theater .app-body{min-height:0;}
+  .stage-shell.theater .app-view{overflow:auto;}
+  .stage-shell.theater .stage-chrome{background:rgba(255,255,255,.7);}
+
+  /* ============================================================ Components lab */
+  .component-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .comp-card{padding:18px;border-radius:var(--r-lg);background:rgba(255,255,255,.44);border:1px solid rgba(255,255,255,.66);transition:background .25s,box-shadow .25s,transform .25s;}
+  .comp-card:hover{background:rgba(255,255,255,.62);box-shadow:var(--shadow-sm);transform:translateY(-2px);}
+  .comp-card header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:15px;}
+  .comp-card header b{font-size:10.5px;font-weight:720;}
+  .comp-card header span{font-size:7.5px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase;}
+  .comp-demo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .comp-hint{font-size:8.5px;color:var(--ink-3);margin-top:12px;line-height:1.6;}
+  .comp-card.wide{grid-column:span 2;}
+  .theme-demo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px;border-radius:12px;background:rgba(255,255,255,.38);border:1px solid var(--line-ink);}
+  .theme-demo-card{width:150px;padding:12px;border-radius:12px;background:rgba(255,255,255,.8);border:1px solid var(--line);box-shadow:var(--shadow-xs);transition:background .3s;}
+  .theme-demo-card small{font-size:7px;letter-spacing:.1em;color:var(--ink-3);}
+  .theme-demo-card b{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:3px;}
+  .theme-demo-card b i{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+  .theme-demo-card .bar{height:4px;border-radius:99px;background:rgba(47,62,70,.08);margin-top:9px;overflow:hidden;}
+  .theme-demo-card .bar i{display:block;height:100%;width:62%;border-radius:inherit;background:var(--accent);}
+  .theme-accent-list{display:flex;gap:6px;flex-wrap:wrap;}
+  .theme-accent{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line-ink);background:rgba(255,255,255,.4);font-size:9px;font-weight:650;color:var(--ink-2);transition:all .2s;}
+  .theme-accent i{width:11px;height:11px;border-radius:50%;background:var(--dot);}
+  .theme-accent.on{background:rgba(255,255,255,.86);border-color:var(--dot);box-shadow:var(--shadow-xs);color:var(--ink);}
+  .switch{position:relative;width:36px;height:20px;border-radius:99px;border:1px solid var(--line-ink);background:rgba(47,62,70,.12);padding:0;transition:background .25s;}
+  .switch::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .25s var(--ease);}
+  .switch[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);}
+  .switch[aria-pressed="true"]::after{transform:translateX(16px);}
+  .comp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line-ink);font-size:9.5px;color:var(--ink-2);}
+  .comp-row:last-child{border-bottom:0;}
+  .comp-row b{font-weight:650;color:var(--ink);}
+  .input-demo{flex:1;min-width:150px;height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line-ink);background:rgba(255,255,255,.55);outline:none;font-size:10px;transition:border-color .2s,box-shadow .2s;}
+  .input-demo:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+  .input-count{font-size:8px;color:var(--ink-3);white-space:nowrap;}
+  .big-stars{display:flex;gap:3px;}
+  .big-star{border:0;background:transparent;padding:0;color:rgba(47,62,70,.16);transition:transform .15s,color .15s;}
+  .big-star svg{width:23px;height:23px;fill:currentColor;stroke:none;}
+  .big-star.on{color:#d8b36b;}
+  .big-star:hover{transform:scale(1.12);}
+  .rating-live{font-size:9px;color:var(--ink-2);margin-left:7px;}
+  .badge-demo{display:flex;flex-wrap:wrap;gap:6px;}
+  .demo-badge{display:inline-flex;align-items:center;gap:4px;height:23px;padding:0 9px;border-radius:99px;font-size:8px;font-weight:700;}
+  .demo-badge::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;}
+  .demo-badge.g{background:rgba(91,139,126,.14);color:#467568;}
+  .demo-badge.b{background:rgba(127,163,190,.2);color:#4c7099;}
+  .demo-badge.r{background:rgba(201,141,149,.18);color:#a5626e;}
+  .demo-badge.y{background:rgba(200,168,106,.2);color:#8b7346;}
+
+  /* ============================================================ Flow */
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;padding-top:8px;}
+  .flow::before{content:"";position:absolute;top:34px;left:8%;right:8%;height:1px;background:linear-gradient(90deg,rgba(91,139,126,.35),rgba(127,163,190,.35),rgba(201,141,149,.35));}
+  .flow-step{position:relative;padding:0 14px;text-align:center;cursor:pointer;}
+  .flow-num{position:relative;z-index:1;width:52px;height:52px;margin:0 auto 14px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow-xs);color:var(--accent-deep);transition:transform .25s var(--ease),background .25s,box-shadow .25s;}
+  .flow-step:hover .flow-num{transform:translateY(-4px) scale(1.04);background:rgba(255,255,255,.9);box-shadow:var(--shadow-sm);}
+  .flow-num svg{width:22px;height:22px;}
+  .flow-step b{display:block;font-size:11.5px;font-weight:720;}
+  .flow-step span{display:block;margin-top:4px;font-size:8.5px;color:var(--ink-3);line-height:1.55;}
+
+  /* ============================================================ CTA / footer */
+  .cta{padding:56px 0 46px;scroll-margin-top:100px;}
+  .cta-panel{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:clamp(32px,5vw,64px);background:
+    radial-gradient(ellipse at 84% 10%,rgba(167,199,231,.46),transparent 44%),
+    radial-gradient(ellipse at 8% 110%,rgba(235,174,183,.24),transparent 44%),
+    linear-gradient(120deg,rgba(255,255,255,.76),rgba(255,255,255,.46));
+    border:1px solid rgba(255,255,255,.82);box-shadow:var(--shadow);}
+  .cta-panel::after{content:"T";position:absolute;right:4%;bottom:-18%;font-size:clamp(160px,20vw,280px);font-weight:800;letter-spacing:-.08em;color:rgba(91,139,126,.07);pointer-events:none;}
+  .cta-eyebrow{font-size:9px;letter-spacing:.18em;color:var(--ink-3);font-weight:700;}
+  .cta-panel h2{position:relative;z-index:1;margin-top:12px;font-size:clamp(28px,3.2vw,44px);line-height:1.22;letter-spacing:-.04em;font-weight:760;max-width:720px;}
+  .cta-panel h2 em{font-family:var(--serif);font-style:italic;font-weight:500;color:var(--accent);}
+  .cta-panel p{position:relative;z-index:1;margin-top:12px;font-size:11.5px;color:var(--ink-2);max-width:600px;line-height:1.8;}
+  .cta-actions{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;}
+  .cta-accounts{position:relative;z-index:1;display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;}
+  .cta-account{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:7px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.7);font-size:8px;color:var(--ink-2);font-weight:650;}
+  .cta-account i{width:4px;height:4px;border-radius:50%;background:var(--accent);}
+  .site-footer{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px 0 34px;color:var(--ink-3);font-size:8.5px;letter-spacing:.06em;flex-wrap:wrap;}
+  .site-footer b{color:var(--ink-2);font-weight:700;}
+  .back-top{position:fixed;right:22px;bottom:22px;z-index:150;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.7);background:rgba(255,255,255,.65);backdrop-filter:blur(18px);color:var(--ink-2);display:grid;place-items:center;box-shadow:var(--shadow-sm);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s var(--ease);}
+  .back-top.show{opacity:1;pointer-events:auto;transform:none;}
+  .back-top:hover{color:var(--accent-deep);border-color:var(--accent);}
+  .back-top svg{width:16px;height:16px;}
+
+  /* ============================================================ Toast */
+  .toast-root{position:fixed;right:22px;bottom:74px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
+  .toast{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:11px;background:rgba(47,62,70,.92);color:#f5faf8;font-size:10px;font-weight:600;box-shadow:0 14px 34px rgba(20,30,27,.28);backdrop-filter:blur(18px);animation:toastIn .28s var(--ease) both;max-width:330px;}
+  .toast svg{width:14px;height:14px;color:#8fd0bc;flex:none;}
+  .toast.out{animation:toastOut .22s ease both;}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.98);}to{opacity:1;transform:none;}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(8px);}}
+
+  /* ============================================================ Responsive */
+  @media (max-width:1180px){
+    .hero{grid-template-columns:1fr;gap:36px;min-height:0;padding-top:16px;}
+    .hero-stage{max-width:560px;margin:0 auto;}
+    .hero h1{font-size:clamp(42px,6vw,66px);}
+    .component-grid{grid-template-columns:1fr 1fr;}
+    .comp-card.wide{grid-column:span 2;}
+    .app-body{grid-template-columns:160px minmax(0,1fr);}
+  }
+  @media (max-width:980px){
+    .nav-links{display:none;}
+    .nav-menu{display:grid;}
+    .site-nav.open .nav-links{display:flex;position:absolute;top:calc(100% + 8px);left:0;right:0;flex-direction:column;align-items:stretch;padding:8px;border-radius:14px;background:rgba(252,254,253,.94);border:1px solid rgba(255,255,255,.85);box-shadow:var(--shadow-md);backdrop-filter:blur(24px);}
+    .site-nav.open .nav-links a{padding:10px 12px;}
+    .role-meta{text-align:left;max-width:none;}
+    .role-features{grid-template-columns:1fr 1fr;}
+    .principle-grid{grid-template-columns:1fr 1fr;}
+    .language-grid{grid-template-columns:1fr;}
+    .flow{grid-template-columns:1fr 1fr;gap:28px 0;}
+    .flow::before{display:none;}
+    .app-preview{min-height:560px;}
+    .app-body{grid-template-columns:150px minmax(0,1fr);}
+    .av-kpis{grid-template-columns:1fr 1fr;}
+    .av-grid-2{grid-template-columns:1fr;}
+  }
+  @media (max-width:760px){
+    .wrap{width:calc(100% - 28px);}
+    main{padding-top:96px;}
+    .site-nav{top:10px;width:calc(100% - 20px);gap:10px;padding:8px 9px 8px 11px;}
+    .brand-txt span{display:none;}
+    .accent-dots{display:none;}
+    .nav-cta{height:34px;padding:0 11px;font-size:10px;}
+    .hero{padding-bottom:34px;}
+    .hero h1{font-size:clamp(36px,10vw,52px);}
+    .hero-sub{font-size:12.5px;}
+    .hero-stage{max-width:none;}
+    .login-card{padding:22px 20px 19px;}
+    .chip-a{left:-2px;top:0;width:124px;padding:8px 10px;}
+    .chip-b{right:-2px;bottom:8px;width:138px;padding:8px 10px;}
+    .section{padding:52px 0;}
+    .section-head p{margin-left:0;width:100%;}
+    .section-line{display:none;}
+    .principle-grid{grid-template-columns:1fr;}
+    .component-grid{grid-template-columns:1fr;}
+    .comp-card.wide{grid-column:span 1;}
+    .theme-demo{flex-direction:column;align-items:stretch;}
+    .role-features{grid-template-columns:1fr;}
+    .role-tabs{width:100%;}
+    .role-tab{flex:1;justify-content:center;padding:0 6px;}
+    .stage-shell{border-radius:22px;}
+    .stage-chrome{padding:0 10px;gap:7px;height:42px;}
+    .stage-url{display:none;}
+    .stage-actions{gap:4px;}
+    .stage-btn span{display:none;}
+    .stage-link{display:none;}
+    .app-body{display:flex;flex-direction:column;}
+    .app-side{flex-direction:row;align-items:center;gap:6px;padding:8px;border-right:0;border-bottom:1px solid var(--av-line);overflow-x:auto;}
+    .app-brand,.app-user,.app-side-foot{display:none;}
+    .app-nav{flex-direction:row;gap:3px;padding:0;}
+    .app-nav-label{display:none;}
+    .app-nav-btn{height:29px;padding:0 6px;gap:4px;white-space:nowrap;}
+    .app-nav-btn svg{width:12px;height:12px;}
+    .app-nav-btn span{font-size:8px;}
+    .app-nav-badge{display:none;}
+    .app-topbar{height:42px;padding:0 12px;}
+    .app-view{padding:12px;}
+    .av-kpis{grid-template-columns:1fr 1fr;}
+    .av-grid-3{grid-template-columns:1fr;}
+    .av-course-grid{grid-template-columns:1fr;}
+    .flow{grid-template-columns:1fr;gap:22px;}
+    .flow::before{display:none;}
+    .cta-panel{padding:28px 22px;}
+    .site-footer{padding-bottom:26px;}
+    .toast-root{left:14px;right:14px;bottom:66px;}
+    .toast{max-width:none;}
+    .stage-shell.theater{inset:8px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
+    .reveal{opacity:1;transform:none;}
+  }
+</style>
+</head>
+<body data-accent="sage">
+
+<svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+  <defs>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 18c0-6 4-11 13-12-1 9-6 13-13 12Z"/><path d="M7 16c2-4 5-7 9-9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2Z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3L6.9 14.2 2 9.3l6.9-1Z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/></symbol>
+    <symbol id="i-teacher" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="m16 11 2 2 4-4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 10h6M9 14h6M9 18h4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 16H3M3 16l3-3M3 16l3 3M17 8h4M21 8l-3-3M21 8l-3 3"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M4 21h16M6 21V3h12v18"/><path d="M14 12h.01"/></symbol>
+    <symbol id="i-graduation" viewBox="0 0 24 24"><path d="m22 9-10-5L2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="m8.2 13.4-1.7 7.1 5.5-3 5.5 3-1.7-7.1"/></symbol>
+    <symbol id="i-trending" viewBox="0 0 24 24"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9ZM5 3v4M3 5h4M19 17v4M17 19h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5M3 17l9 5 9-5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m6 3 14 9-14 9Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="scene" id="scene">
+  <svg viewBox="0 0 1600 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF3EF"/><stop offset=".46" stop-color="#E4EDE9"/><stop offset="1" stop-color="#DCE8E3"/></linearGradient>
+      <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9C0B8" stop-opacity=".7"/><stop offset="1" stop-color="#CBDAD5" stop-opacity=".12"/></linearGradient>
+      <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9D92" stop-opacity=".62"/><stop offset="1" stop-color="#ADBFB8" stop-opacity=".08"/></linearGradient>
+      <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55786B" stop-opacity=".48"/><stop offset="1" stop-color="#7D9B8F" stop-opacity=".05"/></linearGradient>
+      <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BCD4CE" stop-opacity=".58"/><stop offset="1" stop-color="#E9F2EF" stop-opacity=".1"/></linearGradient>
+      <filter id="blur40"><feGaussianBlur stdDeviation="40"/></filter>
+      <filter id="blur18"><feGaussianBlur stdDeviation="18"/></filter>
+    </defs>
+    <rect width="1600" height="1100" fill="url(#sky)"/>
+    <circle cx="1280" cy="190" r="150" fill="#FBFDFC" opacity=".82" filter="url(#blur40)"/>
+    <circle cx="290" cy="290" r="210" fill="#FFFFFF" opacity=".48" filter="url(#blur40)"/>
+    <g class="layer-far" style="transform:translate3d(calc(var(--px)*18px),calc(var(--py)*10px),0)">
+      <path d="M0,500 C150,420 260,450 380,410 C510,366 590,430 710,390 C830,350 900,392 1030,360 C1170,326 1280,400 1420,360 C1500,338 1560,360 1600,348 L1600,740 L0,740 Z" fill="url(#far)" filter="url(#blur18)"/>
+    </g>
+    <g class="layer-mid" style="transform:translate3d(calc(var(--px)*28px),calc(var(--py)*16px),0)">
+      <path d="M0,590 C140,500 260,550 390,500 C520,450 620,520 760,480 C900,440 1010,500 1150,450 C1280,404 1400,480 1600,432 L1600,800 L0,800 Z" fill="url(#mid)" filter="url(#blur18)"/>
+    </g>
+    <g class="layer-near" style="transform:translate3d(calc(var(--px)*40px),calc(var(--py)*22px),0)">
+      <path d="M0,700 C180,600 320,660 480,600 C640,540 760,620 920,570 C1080,520 1230,600 1390,550 C1480,522 1550,550 1600,532 L1600,880 L0,880 Z" fill="url(#near)" filter="url(#blur18)"/>
+      <rect y="770" width="1600" height="330" fill="url(#lake)"/>
+      <ellipse cx="800" cy="850" rx="720" ry="70" fill="#FFFFFF" opacity=".3" filter="url(#blur40)"/>
+      <path d="M0,900 C220,860 410,900 600,875 C820,846 1030,895 1250,865 C1400,844 1520,875 1600,860 L1600,1100 L0,1100 Z" fill="#AFC4BC" opacity=".16" filter="url(#blur18)"/>
+    </g>
+  </svg>
+</div>
+<div class="veil"></div>
+<div class="grain"></div>
+<div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+
+<div class="scroll-progress"><i id="scrollBar"></i></div>
+
+<header class="site-nav" id="siteNav">
+  <a class="nav-brand" href="#top" aria-label="回到顶部">
+    <span class="brand-mark"><svg><use href="#i-leaf"></use></svg></span>
+    <span class="brand-txt"><strong>TAORMIS</strong><span>INTERACTIVE SHOWCASE</span></span>
+  </a>
+  <nav class="nav-links" id="navLinks">
+    <a href="#language" data-navlink="language">设计语言</a>
+    <a href="#showcase" data-navlink="showcase">三端体验</a>
+    <a href="#components" data-navlink="components">组件实验室</a>
+    <a href="#flow" data-navlink="flow">系统流程</a>
+  </nav>
+  <div class="nav-actions">
+    <div class="accent-dots" title="切换主色">
+      <button class="accent-dot on" data-accent="sage" style="--dot:#5b8b7e" aria-label="鼠尾草绿"></button>
+      <button class="accent-dot" data-accent="blue" style="--dot:#6f9bbd" aria-label="雾蓝"></button>
+      <button class="accent-dot" data-accent="rose" style="--dot:#c58f9a" aria-label="浅玫瑰"></button>
+    </div>
+    <a class="nav-cta" href="http://localhost:3000" target="_blank" rel="noopener">进入完整系统 <svg><use href="#i-arrow-right"></use></svg></a>
+    <button class="nav-menu" id="navMenuBtn" aria-label="打开导航"><svg class="icon"><use href="#i-menu"></use></svg></button>
+  </div>
+</header>
+
+<main>
+  <!-- ======================================================== Hero -->
+  <section class="hero wrap" id="top">
+    <div class="hero-copy reveal">
+      <div class="eyebrow">ACADEMIC AFFAIRS · INTERACTIVE CASE STUDY</div>
+      <h1>让每一次成长<span class="accent">都自然发生<span class="dot">。</span></span></h1>
+      <p class="hero-sub">一套从 <b>openGauss 数据库</b> 生长出来的教务管理系统。以雾感自然与玻璃层次承载学生、教师、管理员三端体验，并把选课、成绩、排课与审核做成可触摸的交互。</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#showcase">体验三端交互 <svg><use href="#i-play"></use></svg></a>
+        <a class="btn btn-ghost" href="http://localhost:3000" target="_blank" rel="noopener"><svg><use href="#i-monitor"></use></svg>打开完整系统</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong data-count="17">0</strong><span>核心业务表</span></div>
+        <div class="hero-stat"><strong data-count="3">0</strong><span>角色门户</span></div>
+        <div class="hero-stat"><strong data-count="34">0</strong><span>可交互页面</span></div>
+        <div class="hero-stat"><strong data-count="2">0</strong><span>明暗主题</span></div>
+      </div>
+      <div class="palette-row" aria-label="色彩调色板">
+        <button class="swatch" data-copy="#5B8B7E" title="点击复制色值"><i style="background:#5B8B7E"></i><b>鼠尾草绿</b><span>#5B8B7E</span></button>
+        <button class="swatch" data-copy="#A7C7E7" title="点击复制色值"><i style="background:#A7C7E7"></i><b>雾蓝</b><span>#A7C7E7</span></button>
+        <button class="swatch" data-copy="#2F3E46" title="点击复制色值"><i style="background:#2F3E46"></i><b>深板岩</b><span>#2F3E46</span></button>
+        <button class="swatch" data-copy="#F1F5F4" title="点击复制色值"><i style="background:#F1F5F4"></i><b>云白</b><span>#F1F5F4</span></button>
+        <button class="swatch" data-copy="#EBAEB7" title="点击复制色值"><i style="background:#EBAEB7"></i><b>浅玫瑰</b><span>#EBAEB7</span></button>
+      </div>
+      <div class="type-row">
+        <div class="type-card"><b>Inter</b><span>界面正文 / 数字</span></div>
+        <div class="type-card"><b class="type-serif">TaorMIS</b><span>标题强调 / 品牌</span></div>
+        <div class="type-card"><b style="font-size:12px">微软雅黑</b><span>中文正文</span></div>
+      </div>
+    </div>
+
+    <div class="hero-stage reveal" data-delay="1" id="heroStage">
+      <div class="login-stage">
+        <div class="float-chip chip-a">
+          <small>今日课程 · 周一</small>
+          <b>数据库系统</b>
+          <span>第 1-4 节 · 一号教学楼 302</span>
+        </div>
+        <div class="login-card" id="loginCard">
+          <div class="lc-brand">
+            <span class="lc-mark"><svg><use href="#i-leaf"></use></svg></span>
+            <b>TAORMIS</b><span>教务管理系统</span>
+          </div>
+          <div class="lc-title">欢迎回来</div>
+          <div class="lc-sub" id="loginHint">选择身份，预览登录卡片交互</div>
+          <div class="lc-tabs" role="tablist" aria-label="登录身份">
+            <button class="lc-tab on" data-login-role="student" role="tab" aria-selected="true"><svg><use href="#i-graduation"></use></svg>学生</button>
+            <button class="lc-tab" data-login-role="teacher" role="tab" aria-selected="false"><svg><use href="#i-teacher"></use></svg>教师</button>
+            <button class="lc-tab" data-login-role="admin" role="tab" aria-selected="false"><svg><use href="#i-shield"></use></svg>管理员</button>
+          </div>
+          <div class="lc-label">用户名 / 学工号</div>
+          <div class="lc-input">
+            <svg><use href="#i-user"></use></svg>
+            <input id="loginUsername" value="stu001" autocomplete="off" spellcheck="false" aria-label="用户名">
+          </div>
+          <div class="lc-label">密码</div>
+          <div class="lc-input">
+            <svg><use href="#i-lock"></use></svg>
+            <input id="loginPassword" type="password" value="123456" autocomplete="off" aria-label="密码">
+            <button class="lc-eye" id="loginEye" aria-label="显示密码"><svg><use href="#i-eye"></use></svg></button>
+          </div>
+          <div class="lc-row">
+            <label class="lc-check"><input type="checkbox" checked> 记住登录状态</label>
+            <button class="lc-forgot" type="button" data-toast="演示预览：找回密码流程已在完整系统中实现">忘记密码？</button>
+          </div>
+          <button class="lc-btn" id="loginPreviewBtn">登录预览 <svg><use href="#i-arrow-right"></use></svg></button>
+          <div class="lc-demo">
+            <button class="lc-chip" data-login-demo="student"><i></i>stu001</button>
+            <button class="lc-chip" data-login-demo="teacher"><i></i>tea001</button>
+            <button class="lc-chip" data-login-demo="admin"><i></i>admin001</button>
+          </div>
+          <div class="lc-foot">TaorMIS16 · 数据库系统课程设计 · openGauss</div>
+        </div>
+        <div class="float-chip chip-b">
+          <div class="spark">✦</div>
+          <small>INTERACTIVE SNAPSHOT</small>
+          <b>GPA 3.32 · 专业前 3</b>
+          <span>点击下方三端，体验真实业务流程</span>
+        </div>
+      </div>
+      <div class="hero-caption">可点击身份 / 演示账号 / 登录按钮 · <b>下方还有完整三端演示</b></div>
+    </div>
+  </section>
+
+  <!-- ======================================================== Design language -->
+  <section class="section wrap" id="language">
+    <div class="section-head reveal">
+      <div class="st-left"><span class="section-num">01</span><h2>设计语言</h2></div>
+      <div class="section-line"></div>
+      <p>MIST · GLASS · CALM</p>
+    </div>
+    <div class="principle-grid">
+      <div class="principle reveal">
+        <span class="p-ico"><svg><use href="#i-layers"></use></svg></span>
+        <h3>雾感层次</h3>
+        <p>低对比的天空、山脊与湖面叠在一起，让背景作为一层安静的空间，而不是抢走内容的注意力。</p>
+        <small>ATMOSPHERE</small>
+      </div>
+      <div class="principle reveal" data-delay="1">
+        <span class="p-ico"><svg><use href="#i-sparkles"></use></svg></span>
+        <h3>玻璃拟态</h3>
+        <p>半透明卡片、细边框与背景模糊共同承载信息，层级通过透明度与留白建立，而不是厚重阴影。</p>
+        <small>GLASS SURFACE</small>
+      </div>
+      <div class="principle reveal" data-delay="2">
+        <span class="p-ico"><svg><use href="#i-play"></use></svg></span>
+        <h3>克制的交互</h3>
+        <p>悬停抬起、滚动显现、点击反馈都控制在 200–700ms 内，让页面有生命感，但不打扰阅读。</p>
+        <small>MOTION</small>
+      </div>
+    </div>
+    <div class="language-grid">
+      <div class="panel glass reveal">
+        <div class="panel-head"><b>色彩与主色</b><span>CLICK TO COPY / SWITCH</span></div>
+        <div class="palette-bars">
+          <div class="palette-bar" data-copy="#5B8B7E"><i style="background:#5B8B7E"></i><b>鼠尾草绿</b><span>#5B8B7E</span></div>
+          <div class="palette-bar" data-copy="#A7C7E7"><i style="background:#A7C7E7"></i><b>雾蓝</b><span>#A7C7E7</span></div>
+          <div class="palette-bar" data-copy="#2F3E46"><i style="background:#2F3E46"></i><b>深板岩</b><span>#2F3E46</span></div>
+          <div class="palette-bar" data-copy="#F1F5F4"><i style="background:#F1F5F4"></i><b>云白</b><span>#F1F5F4</span></div>
+          <div class="palette-bar" data-copy="#EBAEB7"><i style="background:#EBAEB7"></i><b>浅玫瑰</b><span>#EBAEB7</span></div>
+        </div>
+        <div class="accent-switch">
+          <span>页面主色</span>
+          <button class="accent-option on" data-accent="sage" style="--dot:#5b8b7e"><i></i>鼠尾草</button>
+          <button class="accent-option" data-accent="blue" style="--dot:#6f9bbd"><i></i>雾蓝</button>
+          <button class="accent-option" data-accent="rose" style="--dot:#c58f9a"><i></i>玫瑰</button>
+        </div>
+      </div>
+      <div class="panel glass reveal" data-delay="1">
+        <div class="panel-head"><b>字体层级</b><span>TYPE SCALE</span></div>
+        <div class="type-panel">
+          <div class="type-sample"><small>SERIF ACCENT / 品牌强调</small><div class="big">TaorMIS</div></div>
+          <div class="type-sample"><small>HEADING / 标题</small><div class="mid">让每一次成长都自然发生</div></div>
+          <div class="type-sample"><small>BODY / 正文</small><div class="small">学生 / 教师 / 管理员三端共享一套排版与间距系统，中文使用微软雅黑，数字使用系统无衬线字体。</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== Showcase -->
+  <section class="section wrap" id="showcase">
+    <div class="section-head reveal">
+      <div class="st-left"><span class="section-num">02</span><h2>三端交互预览</h2></div>
+      <div class="section-line"></div>
+      <p>LIVE PREVIEW · CLICK AROUND</p>
+    </div>
+    <div class="showcase-head reveal">
+      <div class="role-tabs" id="roleTabs" role="tablist" aria-label="选择角色">
+        <button class="role-tab on" data-role="student" role="tab" aria-selected="true"><svg><use href="#i-graduation"></use></svg>学生端</button>
+        <button class="role-tab" data-role="teacher" role="tab" aria-selected="false"><svg><use href="#i-teacher"></use></svg>教师端</button>
+        <button class="role-tab" data-role="admin" role="tab" aria-selected="false"><svg><use href="#i-shield"></use></svg>管理员端</button>
+      </div>
+      <div class="role-meta" id="roleMeta"><b>学生端 · 学习工作台</b><span>以学习进度为主线，课表、选课、成绩、评价与毕业自查收在同一个安静的工作台里。</span></div>
+    </div>
+
+    <div class="stage-shell reveal" id="stageShell">
+      <div class="stage-chrome">
+        <div class="chrome-dots"><i></i><i></i><i></i></div>
+        <div class="stage-url"><span>taormis.edu</span>/<b id="stageUrl">student/dashboard</b></div>
+        <div class="stage-actions">
+          <button class="stage-btn" id="darkToggle" aria-pressed="false"><svg><use href="#i-moon"></use></svg><span>暗色预览</span></button>
+          <button class="stage-btn" id="fullToggle" aria-pressed="false"><svg><use href="#i-expand"></use></svg><span>全屏</span></button>
+          <a class="stage-link" href="http://localhost:3000" target="_blank" rel="noopener"><span>打开系统</span><svg><use href="#i-arrow-right"></use></svg></a>
+        </div>
+      </div>
+      <div class="app-preview" id="appPreview">
+        <div class="app-body">
+          <aside class="app-side">
+            <div class="app-brand"><span class="app-brand-mark"><svg><use href="#i-leaf"></use></svg></span><b>TAORMIS</b></div>
+            <div class="app-user" id="appUser"></div>
+            <nav class="app-nav" id="appNav" aria-label="应用导航"></nav>
+            <div class="app-side-foot">
+              <button data-toast="演示预览：设置页已在完整系统中开放"><svg><use href="#i-settings"></use></svg>设置</button>
+              <button data-toast="演示预览：这是交互式作品集页面"><svg><use href="#i-logout"></use></svg>退出登录</button>
+            </div>
+          </aside>
+          <div class="app-main">
+            <div class="app-topbar">
+              <div class="app-crumb" id="appCrumb"></div>
+              <div class="app-tools">
+                <span class="app-term">2024 秋</span>
+                <span class="app-icon"><svg><use href="#i-bell"></use></svg><span class="dot"></span></span>
+                <span class="app-top-avatar" id="appTopAvatar">陶</span>
+              </div>
+            </div>
+            <div class="app-view" id="appView"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="role-features reveal" id="roleFeatures"></div>
+    <div class="interaction-hint reveal">提示：<b>侧边栏</b>切换页面 · <b>课程</b>可点选 · <b>成绩</b>可直接编辑 · <b>申请</b>可审核 · <b>暗色 / 全屏</b>在上方工具栏</div>
+  </section>
+
+  <!-- ======================================================== Components -->
+  <section class="section wrap" id="components">
+    <div class="section-head reveal">
+      <div class="st-left"><span class="section-num">03</span><h2>组件实验室</h2></div>
+      <div class="section-line"></div>
+      <p>PLAY WITH THE COMPONENTS</p>
+    </div>
+    <div class="component-grid">
+      <div class="comp-card reveal">
+        <header><b>按钮与反馈</b><span>BUTTONS</span></header>
+        <div class="comp-demo">
+          <button class="btn btn-primary" data-toast="主按钮点击反馈 · 选课成功">
+            <svg><use href="#i-plus"></use></svg>开始选课
+          </button>
+          <button class="btn btn-rose" data-toast="次按钮反馈 · 申请已提交">提交申请</button>
+          <button class="btn btn-ghost" data-toast="幽灵按钮 · 查看详情">查看详情</button>
+          <button class="btn btn-soft" data-toast="软按钮 · 提示信息">提示</button>
+        </div>
+        <div class="comp-hint">按钮带 hover 抬升与点击涟漪，所有交互都有轻量 Toast 反馈。</div>
+      </div>
+      <div class="comp-card reveal" data-delay="1">
+        <header><b>星级评分</b><span>RATING</span></header>
+        <div class="comp-demo">
+          <div class="big-stars" id="demoStars">
+            <button class="big-star on" data-rating="1" aria-label="1 星"><svg><use href="#i-star"></use></svg></button>
+            <button class="big-star on" data-rating="2" aria-label="2 星"><svg><use href="#i-star"></use></svg></button>
+            <button class="big-star on" data-rating="3" aria-label="3 星"><svg><use href="#i-star"></use></svg></button>
+            <button class="big-star on" data-rating="4" aria-label="4 星"><svg><use href="#i-star"></use></svg></button>
+            <button class="big-star" data-rating="5" aria-label="5 星"><svg><use href="#i-star"></use></svg></button>
+          </div>
+          <span class="rating-live" id="demoRatingText">4 / 5 · 很满意</span>
+        </div>
+        <div class="comp-hint">点击星星实时更新评分与文案，对应学生端的课程评价流程。</div>
+      </div>
+      <div class="comp-card reveal" data-delay="2">
+        <header><b>开关与输入</b><span>CONTROLS</span></header>
+        <div class="comp-row"><span><b>接收通知</b><br>审核结果与课程变更</span><button class="switch" aria-pressed="true" data-switch aria-label="接收通知"></button></div>
+        <div class="comp-row"><span><b>键盘提示</b><br>输入时显示计数</span><input class="input-demo" id="demoInput" maxlength="40" placeholder="写下你喜欢的课程…"><span class="input-count" id="demoCount">0 / 40</span></div>
+        <div class="comp-hint">开关与输入框都保留真实的 focus / active 状态。</div>
+      </div>
+      <div class="comp-card wide reveal">
+        <header><b>主题色与暗色预览</b><span>THEMING</span></header>
+        <div class="theme-demo">
+          <div class="theme-demo-card">
+            <small>LIVE ACCENT</small>
+            <b><i></i><span id="themeName">鼠尾草绿</span></b>
+            <div class="bar"><i></i></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;flex:1">
+            <div class="theme-accent-list">
+              <button class="theme-accent on" data-accent="sage" style="--dot:#5b8b7e"><i></i>鼠尾草</button>
+              <button class="theme-accent" data-accent="blue" style="--dot:#6f9bbd"><i></i>雾蓝</button>
+              <button class="theme-accent" data-accent="rose" style="--dot:#c58f9a"><i></i>浅玫瑰</button>
+            </div>
+            <div class="comp-row" style="border:0;padding:2px 0"><span>同步切换上方应用预览的暗色模式</span><button class="switch" aria-pressed="false" data-stage-dark aria-label="暗色预览"></button></div>
+          </div>
+        </div>
+        <div class="comp-hint">主色切换会作用于按钮、导航、评分与图表强调色；暗色开关只影响应用预览，便于对比同一套设计。</div>
+      </div>
+      <div class="comp-card reveal">
+        <header><b>状态徽章</b><span>BADGES</span></header>
+        <div class="badge-demo">
+          <span class="demo-badge g">已完成</span><span class="demo-badge b">已选课</span><span class="demo-badge r">已退课</span><span class="demo-badge y">待审核</span><span class="demo-badge g">及格</span><span class="demo-badge b">本专业</span>
+        </div>
+        <div class="comp-hint">状态色与动作色严格区分，并始终以文字作为主要识别信息。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== Flow -->
+  <section class="section wrap" id="flow">
+    <div class="section-head reveal">
+      <div class="st-left"><span class="section-num">04</span><h2>一条完整的教务链路</h2></div>
+      <div class="section-line"></div>
+      <p>FROM DATABASE TO INTERFACE</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step reveal" data-toast="01 · 登录：三种角色进入各自工作台">
+        <div class="flow-num"><svg><use href="#i-lock"></use></svg></div>
+        <b>登录鉴权</b><span>账号 / 角色 / 会话</span>
+      </div>
+      <div class="flow-step reveal" data-delay="1" data-toast="02 · 选课：先修 / 冲突 / 容量三重校验">
+        <div class="flow-num"><svg><use href="#i-book-open"></use></svg></div>
+        <b>选课校验</b><span>先修 · 冲突 · 容量</span>
+      </div>
+      <div class="flow-step reveal" data-delay="2" data-toast="03 · 成绩：触发器自动计算总分与 GPA">
+        <div class="flow-num"><svg><use href="#i-chart"></use></svg></div>
+        <b>成绩计算</b><span>总分 · 绩点 · 学分</span>
+      </div>
+      <div class="flow-step reveal" data-delay="3" data-toast="04 · 审核：教务审核流转与结果通知">
+        <div class="flow-num"><svg><use href="#i-shield"></use></svg></div>
+        <b>申请审核</b><span>转专业 · 教室借用</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== CTA -->
+  <section class="cta wrap" id="contact">
+    <div class="cta-panel reveal">
+      <div class="cta-eyebrow">TAORMIS16 · PORTFOLIO CASE STUDY</div>
+      <h2>从数据库到界面，<br>一套<em>完整可运行</em>的教务系统。</h2>
+      <p>设计预览展示视觉与交互；完整系统包含真实 CRUD、登录会话、成绩计算、审核流转与 34 个可用页面。演示数据开箱即用。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="http://localhost:3000" target="_blank" rel="noopener"><svg><use href="#i-monitor"></use></svg>进入完整系统</a>
+        <a class="btn btn-ghost" href="#showcase"><svg><use href="#i-play"></use></svg>再看一遍三端演示</a>
+      </div>
+      <div class="cta-accounts">
+        <span class="cta-account"><i></i>学生 stu001 / 123456</span>
+        <span class="cta-account"><i></i>教师 tea001 / 123456</span>
+        <span class="cta-account"><i></i>管理员 admin001 / 123456</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer wrap">
+  <span><b>TaorMIS16</b> · 教务管理系统 · 交互式作品集</span>
+  <span>MIST · GLASS · SAGE · CALM</span>
+</footer>
+
+<button class="back-top" id="backTop" aria-label="回到顶部"><svg><use href="#i-arrow-up"></use></svg></button>
+<div class="toast-root" id="toastRoot" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const ic = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------------------------------------------------------------- Toast */
+  const toastRoot = $('#toastRoot');
+  function toast(message) {
+    while (toastRoot.children.length >= 3) toastRoot.firstElementChild.remove();
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `${ic('check-circle')}<span>${message}</span>`;
+    toastRoot.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 240); }, 2600);
+  }
+
+  /* ---------------------------------------------------------------- Accent */
+  const ACCENTS = { sage: '鼠尾草绿', blue: '雾蓝', rose: '浅玫瑰' };
+  function setAccent(name, announce = true) {
+    if (!ACCENTS[name]) return;
+    document.body.dataset.accent = name;
+    $$('button[data-accent]').forEach((btn) => btn.classList.toggle('on', btn.dataset.accent === name));
+    const label = $('#themeName');
+    if (label) label.textContent = ACCENTS[name];
+    try { localStorage.setItem('taormis-showcase-accent', name); } catch (e) { /* ignore */ }
+    if (announce) toast(`主色已切换为「${ACCENTS[name]}」`);
+  }
+  try {
+    const saved = localStorage.getItem('taormis-showcase-accent');
+    if (saved && ACCENTS[saved]) setAccent(saved, false);
+  } catch (e) { /* ignore */ }
+
+  /* ---------------------------------------------------------------- Copy */
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+
+  /* ---------------------------------------------------------------- Counters */
+  function animateCount(el) {
+    if (el.dataset.done) return;
+    el.dataset.done = '1';
+    const target = Number(el.dataset.count) || 0;
+    if (reduceMotion) { el.textContent = String(target); return; }
+    const start = performance.now();
+    const dur = 1000;
+    function tick(now) {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------------------------------------------------------------- Reveal / counters */
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('in');
+        $$('[data-count]', entry.target).forEach(animateCount);
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    $$('.reveal').forEach((el) => io.observe(el));
+  } else {
+    $$('.reveal').forEach((el) => el.classList.add('in'));
+  }
+  $$('[data-count]').forEach((el) => { if (el.closest('.hero')) animateCount(el); });
+
+  /* ---------------------------------------------------------------- Scroll nav */
+  const nav = $('#siteNav');
+  const bar = $('#scrollBar');
+  const backTop = $('#backTop');
+  const sections = ['language', 'showcase', 'components', 'flow'];
+  function onScroll() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? window.scrollY / max : 0;
+    if (bar) bar.style.width = `${p * 100}%`;
+    nav.classList.toggle('scrolled', window.scrollY > 24);
+    backTop.classList.toggle('show', window.scrollY > 600);
+    let current = '';
+    sections.forEach((id) => {
+      const sec = document.getElementById(id);
+      if (sec && sec.getBoundingClientRect().top <= 140) current = id;
+    });
+    $$('[data-navlink]').forEach((a) => a.classList.toggle('active', a.dataset.navlink === current));
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+
+  /* ---------------------------------------------------------------- Mobile nav */
+  const navMenuBtn = $('#navMenuBtn');
+  navMenuBtn.addEventListener('click', () => nav.classList.toggle('open'));
+  $$('#navLinks a').forEach((a) => a.addEventListener('click', () => nav.classList.remove('open')));
+
+  /* ---------------------------------------------------------------- Pointer / tilt */
+  const loginCard = $('#loginCard');
+  const stage = $('#heroStage');
+  if (!reduceMotion) {
+    window.addEventListener('pointermove', (e) => {
+      const x = e.clientX / window.innerWidth - 0.5;
+      const y = e.clientY / window.innerHeight - 0.5;
+      document.documentElement.style.setProperty('--px', x.toFixed(3));
+      document.documentElement.style.setProperty('--py', y.toFixed(3));
+    }, { passive: true });
+    stage.addEventListener('pointermove', (e) => {
+      const r = loginCard.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      loginCard.style.setProperty('--rx', `${(-y * 4).toFixed(2)}deg`);
+      loginCard.style.setProperty('--ry', `${(x * 5).toFixed(2)}deg`);
+    });
+    stage.addEventListener('pointerleave', () => {
+      loginCard.style.setProperty('--rx', '0deg');
+      loginCard.style.setProperty('--ry', '0deg');
+    });
+  }
+
+  /* ---------------------------------------------------------------- Ripple */
+  document.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.btn, .nav-cta, .lc-btn, .av-mini-btn, .av-chip, .stage-btn, .accent-option, .theme-accent, .role-tab, .lc-tab');
+    if (!btn || reduceMotion) return;
+    const r = btn.getBoundingClientRect();
+    const ripple = document.createElement('span');
+    const size = Math.max(r.width, r.height);
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = `${size}px`;
+    ripple.style.left = `${e.clientX - r.left - size / 2}px`;
+    ripple.style.top = `${e.clientY - r.top - size / 2}px`;
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 620);
+  });
+
+  /* ---------------------------------------------------------------- Generic toast / accent / copy events */
+  document.addEventListener('click', async (e) => {
+    const copy = e.target.closest('[data-copy]');
+    if (copy) {
+      const ok = await copyText(copy.dataset.copy);
+      toast(ok ? `已复制 ${copy.dataset.copy}` : '复制失败，请手动选择色值');
+      return;
+    }
+    const accent = e.target.closest('button[data-accent]');
+    if (accent) { setAccent(accent.dataset.accent); return; }
+    const demo = e.target.closest('[data-toast]');
+    if (demo) { toast(demo.dataset.toast); return; }
+  });
+
+  /* ---------------------------------------------------------------- Login preview */
+  const LOGIN_USERS = { student: 'stu001', teacher: 'tea001', admin: 'admin001' };
+  const LOGIN_HINTS = { student: '学生端预览 · 学号 stu001', teacher: '教师端预览 · 工号 tea001', admin: '管理员预览 · 账号 admin001' };
+  let loginRole = 'student';
+  function setLoginRole(role) {
+    loginRole = role;
+    $$('[data-login-role]').forEach((b) => {
+      const on = b.dataset.loginRole === role;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    const u = $('#loginUsername');
+    if (u) u.value = LOGIN_USERS[role];
+    const hint = $('#loginHint');
+    if (hint) hint.textContent = LOGIN_HINTS[role];
+    setRole(role, { silent: true });
+  }
+  $$('[data-login-role]').forEach((b) => b.addEventListener('click', () => setLoginRole(b.dataset.loginRole)));
+  $$('[data-login-demo]').forEach((b) => b.addEventListener('click', () => setLoginRole(b.dataset.loginDemo)));
+  $('#loginEye').addEventListener('click', () => {
+    const input = $('#loginPassword');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    $('#loginEye').innerHTML = `<svg><use href="#i-${show ? 'eye' : 'lock'}"></use></svg>`;
+  });
+  const loginBtn = $('#loginPreviewBtn');
+  loginBtn.addEventListener('click', () => {
+    if (loginBtn.disabled) return;
+    const username = $('#loginUsername').value.trim() || LOGIN_USERS[loginRole];
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = `${ic('refresh')}正在验证…`;
+    setTimeout(() => {
+      loginBtn.innerHTML = `${ic('check')}验证成功`;
+      toast(`演示账号 ${username} 验证通过 · 进入下方三端预览`);
+      setRole(loginRole, { silent: true });
+      setTimeout(() => {
+        loginBtn.disabled = false;
+        loginBtn.innerHTML = `登录预览 ${ic('arrow-right')}`;
+      }, 1600);
+    }, 700);
+  });
+
+  /* ================================================================ App preview data */
+  const ROLES = {
+    student: {
+      label: '学生端', title: '学生端 · 学习工作台', user: '陶然', avatar: '陶', account: 'stu001',
+      desc: '以学习进度为主线，课表、选课、成绩、评价与毕业自查收在同一个安静的工作台里。',
+      nav: [
+        { id: 'dashboard', label: '工作台', icon: 'home' },
+        { id: 'schedule', label: '我的课表', icon: 'calendar' },
+        { id: 'courses', label: '选课中心', icon: 'book-open' },
+        { id: 'scores', label: '我的成绩', icon: 'chart' },
+        { id: 'evaluations', label: '课程评价', icon: 'star' },
+      ],
+      features: [
+        { icon: 'book-open', title: '选课三重校验', desc: '先修 · 时间 · 容量' },
+        { icon: 'chart', title: '成绩与学分', desc: '总分 · 绩点 · 排名' },
+        { icon: 'graduation', title: '毕业自查', desc: '学分 / GPA / 必修' },
+      ],
+    },
+    teacher: {
+      label: '教师端', title: '教师端 · 教学工作台', user: '李静', avatar: '李', account: 'tea001',
+      desc: '从授课课表到成绩录入、统计与评价，教师在一个工作台里完成一学期的教学闭环。',
+      nav: [
+        { id: 'dashboard', label: '工作台', icon: 'home' },
+        { id: 'scores', label: '成绩录入', icon: 'edit' },
+        { id: 'stats', label: '成绩统计', icon: 'chart' },
+        { id: 'evaluations', label: '课程评价', icon: 'star' },
+      ],
+      features: [
+        { icon: 'edit', title: '在线成绩录入', desc: '实时计算总分与绩点' },
+        { icon: 'chart', title: '教学班统计', desc: '分布 · 通过率 · 排名' },
+        { icon: 'star', title: '学生评价', desc: '按课程查看反馈' },
+      ],
+    },
+    admin: {
+      label: '管理员端', title: '管理员端 · 数据总览', user: '教务张管理员', avatar: '教务', account: 'admin001',
+      desc: '以数据总览为入口，统一管理学籍、课程、排课、成绩与申请审核，让教务流程可见可控。',
+      nav: [
+        { id: 'dashboard', label: '数据总览', icon: 'home' },
+        { id: 'students', label: '学生管理', icon: 'graduation' },
+        { id: 'approvals', label: '申请审核', icon: 'swap' },
+        { id: 'schedules', label: '排课管理', icon: 'calendar' },
+      ],
+      features: [
+        { icon: 'layers', title: '基础数据', desc: '专业 / 班级 / 教室' },
+        { icon: 'chart', title: '可视化总览', desc: '专业 · 成绩 · 选课' },
+        { icon: 'shield', title: '申请审核', desc: '转专业 · 教室借用' },
+      ],
+    },
+  };
+
+  const STUDENT_COURSES = [
+    { id: 'CO001', name: '数据库系统', type: '必修', teacher: '李静', time: '周一 1-4 节', room: '一号教学楼 302', credit: 4, selected: 12, max: 60, tone: '#5b8b7e', intro: '关系模型、SQL 与数据库设计。' },
+    { id: 'CO004', name: '数据结构', type: '必修', teacher: '王峰', time: '周三 1-4 节', room: '一号教学楼 302', credit: 4, selected: 11, max: 60, tone: '#7fa3be', intro: '线性表、树、图与算法。' },
+    { id: 'CO008', name: '大数据导论', type: '选修', teacher: '刘浩', time: '周二 1-4 节', room: '二号实验楼 302', credit: 3, selected: 5, max: 40, tone: '#c58f9a', intro: '大数据技术生态与基础。' },
+    { id: 'CO011', name: 'Python数据分析', type: '选修', teacher: '刘浩', time: '周一 1-4 节', room: '二号实验楼 504', credit: 2.5, selected: 3, max: 40, tone: '#b9a878', intro: 'Python 数据处理与可视化。' },
+  ];
+  const SCORE_ROWS = [
+    { sid: '302024315301', name: '陶然', p: 90, m: 88, f: 92 },
+    { sid: '302024315302', name: '张三', p: 65, m: 63, f: 67 },
+    { sid: '302024315307', name: '周八', p: 84, m: 81, f: 79 },
+  ];
+  const ADMIN_STUDENTS = [
+    { sid: '302024315301', name: '陶然', sex: '女', major: '计算机科学与技术', cls: '计科2401班', gpa: 3.32, status: '在读' },
+    { sid: '302024315302', name: '张三', sex: '男', major: '计算机科学与技术', cls: '计科2401班', gpa: 2.64, status: '在读' },
+    { sid: '302024315303', name: '李四', sex: '女', major: '软件工程', cls: '软工2401班', gpa: 3.51, status: '在读' },
+    { sid: '302024315307', name: '周八', sex: '男', major: '数据科学与大数据', cls: '大数据2401班', gpa: 3.22, status: '在读' },
+    { sid: '302024315311', name: '褚十四', sex: '男', major: '数据科学与大数据', cls: '大数据2401班', gpa: 2.98, status: '在读' },
+    { sid: '302022315301', name: '郑十', sex: '男', major: '计算机科学与技术', cls: '计科2201班', gpa: 3.55, status: '在读' },
+  ];
+  const APPROVALS = [
+    { id: 'MA001', kind: '转专业', name: '张三', sid: '302024315302', detail: '计算机科学与技术 → 软件工程', extra: 'GPA 3.2 · 7.5 学分', reason: '希望转软件工程方向' },
+    { id: 'MA004', kind: '转专业', name: '冯十二', sid: '302024315309', detail: '计算机科学与技术 → 网络空间安全', extra: 'GPA 3.4 · 7.8 学分', reason: '对网络安全感兴趣' },
+    { id: 'CA001', kind: '教室借用', name: '李静', sid: 'T001', detail: '一号教学楼302 · 12-01 第 1-4 节', extra: '教师 · 课程补课使用', reason: '课程补课使用' },
+  ];
+  const SCHEDULES = [
+    { scid: 'SC001', course: '数据库系统', teacher: '李静', time: '周一 1-4 节', room: '一号教学楼302', term: '2024秋' },
+    { scid: 'SC002', course: 'Java程序设计', teacher: '李静', time: '周二 5-8 节', room: '一号教学楼405', term: '2024秋' },
+    { scid: 'SC003', course: '数据结构', teacher: '王峰', time: '周三 1-4 节', room: '一号教学楼302', term: '2024秋' },
+    { scid: 'SC013', course: '数据库系统', teacher: '李静', time: '周一 1-4 节', room: '一号教学楼302', term: '2025春' },
+    { scid: 'SC014', course: 'Java程序设计', teacher: '李静', time: '周二 5-8 节', room: '一号教学楼405', term: '2025春' },
+  ];
+
+  const state = {
+    role: 'student',
+    page: 'dashboard',
+    dark: false,
+    theater: false,
+    courseSelected: new Set(['CO001']),
+    courseFilter: '全部',
+    ratings: { CO001: 5, CO004: 4 },
+    evaluated: new Set(),
+    approvals: Object.fromEntries(APPROVALS.map((a) => [a.id, '待审核'])),
+    scheduleTerm: '2024秋',
+  };
+
+  function kpi(label, value, sub, icon, tone = '') {
+    return `<div class="av-kpi"><small>${label}${ic(icon)}</small><b>${value}</b><span>${sub}</span></div>`;
+  }
+  function panel(title, body, action = '') {
+    return `<div class="av-panel"><div class="av-panel-head"><b>${title}</b>${action ? `<button type="button" data-toast="${action.replace(/"/g, '&quot;')}">${action}</button>` : ''}</div>${body}</div>`;
+  }
+  function badge(text, kind) { return `<span class="av-badge ${kind}">${text}</span>`; }
+
+  function studentDashboard() {
+    return `
+      <div class="av-page-head">
+        <div><div class="av-eyebrow">STUDENT WORKSPACE</div><h3>下午好，陶然</h3><p>计算机科学与技术 · 计科2401班 · 学号 302024315301</p></div>
+        <div class="av-head-actions"><span class="av-pill">2024 秋</span></div>
+      </div>
+      <div class="av-kpis">
+        ${kpi('平均绩点', '3.32', '5 分制 · 学分加权', 'award')}
+        ${kpi('已修学分', '14.5', '毕业最低要求 7 学分', 'graduation')}
+        ${kpi('专业排名', '3<em>/18</em>', '计算机科学与技术', 'trending')}
+        ${kpi('课程平均分', '83.0', '4 门通过 · 0 门未通过', 'chart')}
+      </div>
+      <div class="av-grid-2">
+        ${panel('本周课表', `<div class="av-week">
+          <div class="av-week-row"><div class="av-week-day"><b>周一</b>1-4 节</div><div class="av-week-main"><strong>数据库系统</strong><span>李静 · 一号教学楼 302</span></div><div class="av-week-side">${badge('必修', 'good')}</div></div>
+          <div class="av-week-row"><div class="av-week-day"><b>周二</b>5-8 节</div><div class="av-week-main"><strong>Java程序设计</strong><span>李静 · 一号教学楼 405</span></div><div class="av-week-side">${badge('必修', 'good')}</div></div>
+          <div class="av-week-row"><div class="av-week-day"><b>周四</b>5-8 节</div><div class="av-week-main"><strong>操作系统</strong><span>王峰 · 一号教学楼 405</span></div><div class="av-week-side">${badge('必修', 'good')}</div></div>
+        </div>`, '完整课表')}
+        ${panel('毕业进度', `
+          <div class="av-progress-row"><span>已修学分</span><div class="av-progress"><i style="width:100%"></i></div><b>14.5</b></div>
+          <div class="av-progress-row"><span>GPA</span><div class="av-progress"><i style="width:100%"></i></div><b>3.32</b></div>
+          <div class="av-progress-row"><span>必修课</span><div class="av-progress"><i style="width:100%"></i></div><b>4/4</b></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:7.5px;color:var(--av-muted)"><span>毕业条件</span>${badge('已满足', 'good')}</div>
+        `)}
+      </div>
+      ${panel('最近成绩', `<table class="av-table"><thead><tr><th>课程</th><th>学分</th><th class="num">总分</th><th class="num">绩点</th><th>结果</th><th>学期</th></tr></thead><tbody>
+        <tr><td>数据库系统</td><td>4.0</td><td class="num">90.2</td><td class="num">4.02</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr>
+        <tr><td>Java程序设计</td><td>3.5</td><td class="num">89.8</td><td class="num">3.98</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr>
+        <tr><td>操作系统</td><td>3.5</td><td class="num">81.2</td><td class="num">3.12</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr>
+      </tbody></table>`, '全部成绩')}
+    `;
+  }
+
+  function studentSchedule() {
+    const blocks = [
+      { day: 1, start: 1, span: 2, name: '数据库系统', room: 'R001', tone: '#5b8b7e' },
+      { day: 2, start: 2, span: 2, name: 'Java程序设计', room: 'R002', tone: '#7fa3be' },
+      { day: 3, start: 1, span: 2, name: '数据结构', room: 'R001', tone: '#c58f9a' },
+      { day: 4, start: 2, span: 2, name: '操作系统', room: 'R002', tone: '#b9a878' },
+      { day: 5, start: 1, span: 2, name: '计算机网络', room: 'R004', tone: '#8fa7a0' },
+    ];
+    let cells = '';
+    for (let r = 0; r < 4; r += 1) {
+      cells += `<div class="av-tt-time">${r === 0 ? '1-2' : r === 1 ? '3-4' : r === 2 ? '5-6' : '7-8'}</div>`;
+      for (let d = 1; d <= 5; d += 1) cells += `<div class="av-tt-cell ${r >= 2 ? 'alt' : ''} ${d === 5 ? 'last' : ''}"></div>`;
+    }
+    const courseBlocks = blocks.map((b) => `<div class="av-tt-course" data-toast="${b.name} · 周一至周五 ${b.start}-${b.start + b.span - 1} 节 · ${b.room}" style="--cc:${b.tone};grid-column:${b.day + 1};grid-row:${Math.floor(b.start / 2) + 2} / span 1;z-index:2">${b.name}<span>${b.room}</span></div>`).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">STUDENT · SCHEDULE</div><h3>我的课表</h3><p>2024 秋 · 周一至周五 · 点击课程块查看详情</p></div><div class="av-head-actions"><span class="av-pill">4 门课程 · 14.5 学分</span></div></div>
+      <div class="av-panel" style="overflow:auto"><div class="av-timetable">
+        <div class="av-tt-corner"></div><div class="av-tt-dow">周一</div><div class="av-tt-dow">周二</div><div class="av-tt-dow">周三</div><div class="av-tt-dow">周四</div><div class="av-tt-dow">周五</div>
+        ${cells}${courseBlocks}
+      </div></div>
+      <div class="av-rule" style="margin-top:9px">${ic('info')}课表按教学班生成；同一时段冲突会在选课时被拦截。</div>
+    `;
+  }
+
+  function studentCourses() {
+    const types = ['全部', '必修', '选修'];
+    const cards = STUDENT_COURSES.filter((c) => state.courseFilter === '全部' || c.type === state.courseFilter).map((c) => {
+      const on = state.courseSelected.has(c.id);
+      return `<div class="av-course ${on ? 'on' : ''}">
+        <div class="av-course-head"><div><div class="av-course-code">${c.id} · ${c.type}</div><h4>${c.name}</h4></div>${on ? badge('已选', 'good') : badge(c.type, c.type === '必修' ? 'info' : 'warn')}</div>
+        <div class="av-course-meta"><span>${ic('teacher')}${c.teacher}</span><span>${ic('clock')}${c.time}</span><span>${ic('pin')}${c.room}</span></div>
+        <div style="font-size:7px;color:var(--av-muted);line-height:1.55">${c.intro}</div>
+        <div class="av-course-foot"><small>${c.selected} / ${c.max} 人 · ${c.credit} 学分</small><button class="av-mini-btn ${on ? '' : 'primary'}" data-select-course="${c.id}">${on ? '退课' : '选课'}</button></div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">STUDENT · COURSE SELECTION</div><h3>选课中心</h3><p>先修 / 冲突 / 容量自动校验 · 点击卡片按钮试试</p></div><div class="av-head-actions"><span class="av-pill">已选 ${state.courseSelected.size} 门</span></div></div>
+      <div class="av-chip-filter">${types.map((t) => `<button class="av-chip ${state.courseFilter === t ? 'on' : ''}" data-course-filter="${t}">${t}</button>`).join('')}</div>
+      <div class="av-course-grid">${cards}</div>
+      <div class="av-rule" style="margin-top:9px">${ic('info')}本演示会记住你的选择；完整系统中还会校验先修成绩与时间冲突。</div>
+    `;
+  }
+
+  const SCORES = [
+    { course: '数据库系统', credit: 4, p: 90, m: 88, f: 92, term: '2024秋' },
+    { course: 'Java程序设计', credit: 3.5, p: 92, m: 90, f: 88, term: '2024秋' },
+    { course: '操作系统', credit: 3.5, p: 81, m: 79, f: 83, term: '2024秋' },
+    { course: '计算机网络', credit: 3.5, p: 69, m: 72, f: 71, term: '2024秋' },
+  ];
+  function calc(p, m, f) {
+    const total = Math.round((p * 0.3 + m * 0.3 + f * 0.4) * 10) / 10;
+    return { total, gpa: total >= 60 ? Math.round(((total - 50) / 10) * 100) / 100 : 0, pass: total >= 60 };
+  }
+  function studentScores() {
+    const rows = SCORES.map((s) => {
+      const r = calc(s.p, s.m, s.f);
+      return `<tr data-score-row data-toast="点击行查看成绩构成：${s.course}"><td>${s.course}</td><td>${s.credit}</td><td class="num">${s.p}</td><td class="num">${s.m}</td><td class="num">${s.f}</td><td class="num"><b>${r.total.toFixed(1)}</b></td><td class="num">${r.gpa.toFixed(2)}</td><td>${badge(r.pass ? '及格' : '不及格', r.pass ? 'good' : 'bad')}</td><td>${s.term}</td></tr>
+        <tr class="av-detail-row"><td colspan="9"><div class="detail-inner"><span>平时 <b>${s.p}</b> × 30%</span><span>期中 <b>${s.m}</b> × 30%</span><span>期末 <b>${s.f}</b> × 40%</span><span>总评 <b>${r.total.toFixed(1)}</b></span></div></td></tr>`;
+    }).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">STUDENT · SCORES</div><h3>我的成绩</h3><p>点击任意成绩行展开成绩构成</p></div><div class="av-head-actions"><span class="av-pill">GPA 3.32</span></div></div>
+      <div class="av-kpis" style="margin-bottom:9px">${kpi('成绩均分', '83.0', '共 4 条记录', 'chart')}${kpi('平均绩点', '3.32', '5 分制', 'award')}${kpi('通过 / 未通过', '4<em>/0</em>', '通过率 100%', 'check-circle')}${kpi('已获学分', '14.5', '仅统计及格课程', 'graduation')}</div>
+      <div class="av-panel"><div class="av-panel-head"><b>成绩明细</b><span>点击行查看构成</span></div><table class="av-table"><thead><tr><th>课程</th><th>学分</th><th class="num">平时</th><th class="num">期中</th><th class="num">期末</th><th class="num">总分</th><th class="num">绩点</th><th>结果</th><th>学期</th></tr></thead><tbody>${rows}</tbody></table></div>
+    `;
+  }
+
+  const EVAL_COURSES = [
+    { id: 'CO001', name: '数据库系统', teacher: '李静', term: '2024秋' },
+    { id: 'CO004', name: '数据结构', teacher: '王峰', term: '2024秋' },
+  ];
+  function studentEvaluations() {
+    const cards = EVAL_COURSES.map((c) => {
+      const rating = state.ratings[c.id] || 5;
+      const done = state.evaluated.has(c.id);
+      return `<div class="av-eval-card ${done ? 'done' : ''}" data-eval-card="${c.id}">
+        <div class="av-eval-head"><div><b>${c.name}</b><br><span>${c.teacher} · ${c.term}</span></div>${done ? badge('已评价', 'good') : badge('待评价', 'warn')}</div>
+        <div class="av-rate-row"><span class="av-stars" data-stars="${c.id}">${[1,2,3,4,5].map((n) => `<button class="av-star-btn ${n <= rating ? 'on' : ''}" data-rate="${c.id}" data-star="${n}" aria-label="${n} 星">${ic('star')}</button>`).join('')}</span><small data-rating-label>${rating} 星</small></div>
+        <div class="av-comment">${done ? '感谢你的反馈，评价已提交。' : '点击星星评分，完整系统中可填写文字评价。'}</div>
+        <div style="display:flex;justify-content:flex-end"><button class="av-mini-btn ${done ? '' : 'primary'}" data-eval-submit="${c.id}" ${done ? 'disabled' : ''}>${done ? '已提交' : '提交评价'}</button></div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">STUDENT · EVALUATION</div><h3>课程评价</h3><p>点击星星评分，再提交试试</p></div><div class="av-head-actions"><span class="av-pill">已评价 ${state.evaluated.size} 门</span></div></div>
+      <div class="av-grid-2">${cards}</div>
+      <div class="av-rule">${ic('info')}评价与课程成绩、教师关联，教师端可查看评分汇总。</div>
+    `;
+  }
+
+  function teacherDashboard() {
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">TEACHER WORKSPACE</div><h3>下午好，李静老师</h3><p>计算机学院 · 讲师 · 5 个教学班 · 7 名学生</p></div><div class="av-head-actions"><span class="av-pill">2024 秋</span></div></div>
+      <div class="av-kpis">${kpi('授课课程', '5<em>门</em>', '按课程 + 学期统计', 'book-open')}${kpi('授课学生', '7<em>人</em>', '所有教学班去重', 'users')}${kpi('成绩均分', '75.9', '已录入成绩平均', 'chart')}${kpi('学生评价', '4.0<em>/5</em>', '3 条评价', 'star')}</div>
+      <div class="av-grid-2">
+        ${panel('教学班平均分', `<div class="av-bars"><i style="height:76%"></i><i style="height:58%"></i><i style="height:86%"></i><i style="height:64%"></i><i style="height:44%"></i><i style="height:70%"></i></div><div class="av-axis"><span>数据库</span><span>Java</span><span>数据库25</span><span>Java25</span><span>数据结构</span><span>网络</span></div>`)}
+        ${panel('成绩等级分布', `<div class="av-donut-wrap"><div class="av-donut"><b>8</b></div><div class="av-legend"><span><i style="--c:var(--accent)"></i>优秀 1</span><span><i style="--c:var(--av-blue)"></i>良好 2</span><span><i style="--c:var(--av-rose)"></i>中等 3</span><span><i style="--c:#d8c79e"></i>及格 2</span></div></div>`)}
+      </div>
+      ${panel('我的教学班', `<table class="av-table"><thead><tr><th>课程</th><th>学期</th><th>时间</th><th class="num">学生</th><th class="num">均分</th><th>状态</th></tr></thead><tbody>
+        <tr><td>数据库系统</td><td>2024秋</td><td>周一 1-4</td><td class="num">3</td><td class="num">80.2</td><td>${badge('进行中', 'good')}</td></tr>
+        <tr><td>Java程序设计</td><td>2024秋</td><td>周二 5-8</td><td class="num">3</td><td class="num">67.8</td><td>${badge('进行中', 'good')}</td></tr>
+        <tr><td>数据结构</td><td>2025春</td><td>周三 1-4</td><td class="num">1</td><td class="num">—</td><td>${badge('待录入', 'warn')}</td></tr>
+      </tbody></table>`, '查看全部')}
+    `;
+  }
+
+  function teacherScores() {
+    const rows = SCORE_ROWS.map((s) => {
+      const r = calc(s.p, s.m, s.f);
+      return `<tr data-score-row="${s.sid}">
+        <td><b>${s.name}</b><br><span style="font-size:6.5px;color:var(--av-muted)">${s.sid}</span></td>
+        <td><input class="av-score-input" data-score-field="p" value="${s.p}" type="number" min="0" max="100" step="0.1"></td>
+        <td><input class="av-score-input" data-score-field="m" value="${s.m}" type="number" min="0" max="100" step="0.1"></td>
+        <td><input class="av-score-input" data-score-field="f" value="${s.f}" type="number" min="0" max="100" step="0.1"></td>
+        <td class="num" data-total>${r.total.toFixed(1)}</td>
+        <td class="num" data-gpa>${r.gpa.toFixed(2)}</td>
+        <td data-result>${badge(r.pass ? '及格' : '不及格', r.pass ? 'good' : 'bad')}</td>
+        <td><button class="av-mini-btn" data-save-score>保存</button></td>
+      </tr>`;
+    }).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">TEACHER · SCORES</div><h3>成绩录入</h3><p>平时 30% + 期中 30% + 期末 40% · 修改数字试试实时计算</p></div><div class="av-head-actions"><span class="av-pill">数据库系统 · 2024秋</span></div></div>
+      <div class="av-rule" style="margin-bottom:9px">${ic('info')}修改平时 / 期中 / 期末成绩，总分、绩点与及格状态会实时更新。</div>
+      <div class="av-panel"><div class="av-panel-head"><b>教学班名单</b><span>3 名学生</span></div><table class="av-table"><thead><tr><th>学生</th><th>平时 30%</th><th>期中 30%</th><th>期末 40%</th><th class="num">总分</th><th class="num">绩点</th><th>结果</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    `;
+  }
+
+  function teacherStats() {
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">TEACHER · ANALYTICS</div><h3>成绩统计</h3><p>数据库系统 · 2024秋 · 已录入 2 条成绩</p></div><div class="av-head-actions"><span class="av-pill">平均分 77.7</span></div></div>
+      <div class="av-kpis">${kpi('平均分', '77.7', '2 条成绩', 'chart')}${kpi('最高 / 最低', '80.2<em>/75.2</em>', '总评区间', 'trending')}${kpi('通过率', '100<em>%</em>', '2 / 2 通过', 'check-circle')}${kpi('平均绩点', '3.4', '5 分制', 'award')}</div>
+      <div class="av-grid-2">
+        ${panel('成绩等级分布', `<div class="av-donut-wrap"><div class="av-donut" style="background:conic-gradient(var(--accent) 0 50%,var(--av-blue) 50% 100%)"><b>2</b></div><div class="av-legend"><span><i style="--c:var(--accent)"></i>优秀 90+ 1</span><span><i style="--c:var(--av-blue)"></i>良好 80-89 1</span><span><i style="--c:var(--av-rose)"></i>中等 0</span><span><i style="--c:#d8c79e"></i>及格 0</span></div></div>`)}
+        ${panel('学生排名', `<div class="av-list"><div class="av-list-row"><span class="av-list-dot">1</span><div class="av-list-main"><strong>陈十三</strong><span>数据库系统</span></div><div class="av-list-side"><b>80.2</b></div></div><div class="av-list-row"><span class="av-list-dot">2</span><div class="av-list-main"><strong>周八</strong><span>数据库系统</span></div><div class="av-list-side"><b>75.2</b></div></div></div>`)}
+      </div>
+      <div class="av-rule">${ic('info')}成绩统计按教学班聚合，支持分布、通过率与排名导出。</div>
+    `;
+  }
+
+  function teacherEvaluations() {
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">TEACHER · FEEDBACK</div><h3>课程评价</h3><p>学生评分与文字反馈</p></div><div class="av-head-actions"><span class="av-pill">3 条评价</span></div></div>
+      <div class="av-grid-2">
+        ${panel('评分总览', `<div class="av-rating"><span class="big">4.0<small style="font-size:10px;color:var(--av-muted)"> / 5</small></span><span class="av-stars">${[1,2,3,4].map(() => ic('star')).join('')}</span></div><div style="margin-top:10px;display:flex;flex-direction:column;gap:5px">${[['5 星',1],['4 星',1],['3 星',1],['2 星',0]].map(([l,n]) => `<div class="av-progress-row"><span>${l}</span><div class="av-progress"><i style="width:${n ? 50 : 0}%"></i></div><b>${n}</b></div>`).join('')}</div>`)}
+        ${panel('按课程', `<div class="av-list"><div class="av-list-row"><span class="av-list-dot">${ic('star')}</span><div class="av-list-main"><strong>数据库系统</strong><span>2 条评价</span></div><div class="av-list-side"><b>4.5</b></div></div><div class="av-list-row"><span class="av-list-dot">${ic('star')}</span><div class="av-list-main"><strong>Java程序设计</strong><span>1 条评价</span></div><div class="av-list-side"><b>4.0</b></div></div></div>`)}
+      </div>
+      <div class="av-panel"><div class="av-panel-head"><b>评价明细</b></div><div class="av-comment" style="margin-bottom:6px"><b>陶然 · 数据库系统</b><br>老师讲得很清楚，受益匪浅。</div><div class="av-comment" style="margin-bottom:6px"><b>张三 · 数据库系统</b><br>课程内容充实，实践性强。</div><div class="av-comment"><b>李四 · Java程序设计</b><br>老师讲解细致，案例很实用。</div></div>
+    `;
+  }
+
+  function adminDashboard() {
+    const pending = Object.values(state.approvals).filter((v) => v === '待审核').length;
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">ADMIN WORKSPACE</div><h3>系统数据总览</h3><p>学生 18 · 教师 4 · 课程 13 · 教室 9</p></div><div class="av-head-actions"><span class="av-pill">2024 秋</span></div></div>
+      <div class="av-kpis">${kpi('学生总数', '18<em>人</em>', '全部在册', 'graduation')}${kpi('教师总数', '4<em>人</em>', '专任教师', 'teacher')}${kpi('选课记录', '29<em>条</em>', '含已完成与已选', 'clipboard')}${kpi('待审核', `${pending}<em>条</em>`, '转专业 / 教室', 'shield')}</div>
+      <div class="av-grid-2">
+        ${panel('各专业人数', `<div class="av-bars"><i style="height:92%"></i><i style="height:74%"></i><i style="height:48%"></i><i style="height:62%"></i><i style="height:22%"></i><i style="height:30%"></i></div><div class="av-axis"><span>计算机</span><span>软件</span><span>大数据</span><span>AI</span><span>网安</span><span>数媒</span></div>`)}
+        ${panel('成绩等级分布', `<div class="av-donut-wrap"><div class="av-donut" style="background:conic-gradient(var(--accent) 0 44%,var(--av-blue) 44% 70%,var(--av-rose) 70% 87%,#d8c79e 87% 100%)"><b>24</b></div><div class="av-legend"><span><i style="--c:var(--accent)"></i>优秀 1</span><span><i style="--c:var(--av-blue)"></i>良好 6</span><span><i style="--c:var(--av-rose)"></i>中等 9</span><span><i style="--c:#d8c79e"></i>及格 5</span></div></div>`)}
+      </div>
+      ${panel('最近成绩', `<table class="av-table"><thead><tr><th>学生</th><th>课程</th><th class="num">总分</th><th>结果</th><th>学期</th></tr></thead><tbody><tr><td>陶然</td><td>数据库系统</td><td class="num">90.2</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr><tr><td>李四</td><td>数据库原理</td><td class="num">89.2</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr><tr><td>张三</td><td>数据库系统</td><td class="num">64.9</td><td>${badge('及格', 'good')}</td><td>2024秋</td></tr></tbody></table>`, '成绩管理')}
+    `;
+  }
+
+  function adminStudents() {
+    const rows = ADMIN_STUDENTS.map((s) => `<tr data-student-row data-search="${s.name} ${s.sid} ${s.major} ${s.cls}"><td><b>${s.name}</b><br><span style="font-size:6.5px;color:var(--av-muted)">${s.sid}</span></td><td>${s.sex}</td><td>${s.major}</td><td>${s.cls}</td><td class="num">${s.gpa.toFixed(2)}</td><td>${badge(s.status, 'good')}</td><td><button class="av-mini-btn" data-toast="演示预览：编辑 ${s.name} 的资料">编辑</button> <button class="av-mini-btn danger" data-toast="演示预览：删除 ${s.name} 会级联清理关联记录">删除</button></td></tr>`).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">ADMIN · STUDENTS</div><h3>学生管理</h3><p>搜索、筛选与维护学生档案</p></div><div class="av-head-actions"><span class="av-pill">18 人</span></div></div>
+      <div class="av-panel">
+        <div class="av-panel-head"><b>学生名册</b><span>输入姓名 / 学号搜索</span></div>
+        <div style="display:flex;gap:6px;margin-bottom:8px"><input class="av-input" id="adminStudentSearch" placeholder="搜索姓名、学号、专业或班级…" style="max-width:260px"><button class="av-mini-btn primary" data-toast="演示预览：新增学生会自动生成登录账号">新增学生</button></div>
+        <div style="overflow:auto"><table class="av-table"><thead><tr><th>学生</th><th>性别</th><th>专业</th><th>班级</th><th class="num">GPA</th><th>状态</th><th></th></tr></thead><tbody id="adminStudentRows">${rows}</tbody></table></div>
+        <div class="av-empty" id="adminEmpty" style="display:none">没有匹配的学生</div>
+      </div>
+    `;
+  }
+
+  function adminApprovals() {
+    const pending = Object.values(state.approvals).filter((v) => v === '待审核').length;
+    const cards = APPROVALS.map((a) => {
+      const status = state.approvals[a.id];
+      const done = status !== '待审核';
+      return `<div class="av-approve-card">
+        <div class="av-approve-head"><div><b>${a.name} · ${a.kind}</b><br><span>${a.detail}</span></div>${badge(status, status === '通过' ? 'good' : status === '驳回' ? 'bad' : 'warn')}</div>
+        <div class="av-approve-meta">${a.extra} · 申请理由：${a.reason}</div>
+        <div class="av-approve-foot">
+          <button class="av-mini-btn primary" data-approve="${a.id}" ${done ? 'disabled' : ''}>${done ? '已处理' : '通过'}</button>
+          <button class="av-mini-btn danger" data-reject="${a.id}" ${done ? 'disabled' : ''}>驳回</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">ADMIN · APPROVALS</div><h3>申请审核</h3><p>点击通过 / 驳回，观察状态和计数同步变化</p></div><div class="av-head-actions"><span class="av-pill">待审 ${pending} 条</span></div></div>
+      <div class="av-rule" style="margin-bottom:9px">${ic('info')}审核动作会同步更新侧边栏角标、状态徽章与待审计数。</div>
+      ${cards}
+    `;
+  }
+
+  function adminSchedules() {
+    const rows = SCHEDULES.filter((s) => s.term === state.scheduleTerm).map((s) => `<tr><td>${s.scid}</td><td><b>${s.course}</b></td><td>${s.teacher}</td><td>${s.time}</td><td>${s.room}</td><td>${badge(s.term, 'info')}</td><td><button class="av-mini-btn" data-toast="演示预览：编辑 ${s.scid} 的排课">编辑</button></td></tr>`).join('');
+    return `
+      <div class="av-page-head"><div><div class="av-eyebrow">ADMIN · SCHEDULES</div><h3>排课管理</h3><p>按学期查看排课，点击冲突检测试试</p></div><div class="av-head-actions"><span class="av-pill">${state.scheduleTerm}</span></div></div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:9px;flex-wrap:wrap">
+        ${['2024秋','2025春'].map((t) => `<button class="av-chip ${state.scheduleTerm === t ? 'on' : ''}" data-schedule-term="${t}">${t}</button>`).join('')}
+        <span style="flex:1"></span>
+        <button class="av-mini-btn" data-conflict-check>${ic('alert')}冲突检测</button>
+        <button class="av-mini-btn primary" data-toast="演示预览：新增排课表单已准备">新增排课</button>
+      </div>
+      <div class="av-rule av-conflict" id="conflictNote">${ic('alert')}检测到 1 处潜在冲突：李静老师在同一时段已有「数据库系统」排课。</div>
+      <div class="av-panel"><div class="av-panel-head"><b>${state.scheduleTerm} 排课</b><span>共 ${SCHEDULES.filter((s) => s.term === state.scheduleTerm).length} 条</span></div><table class="av-table"><thead><tr><th>编号</th><th>课程</th><th>教师</th><th>时间</th><th>教室</th><th>学期</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    `;
+  }
+
+  const VIEWS = {
+    student: { dashboard: studentDashboard, schedule: studentSchedule, courses: studentCourses, scores: studentScores, evaluations: studentEvaluations },
+    teacher: { dashboard: teacherDashboard, scores: teacherScores, stats: teacherStats, evaluations: teacherEvaluations },
+    admin: { dashboard: adminDashboard, students: adminStudents, approvals: adminApprovals, schedules: adminSchedules },
+  };
+
+  const appView = $('#appView');
+  const appNav = $('#appNav');
+
+  function pendingApprovals() {
+    return Object.values(state.approvals).filter((v) => v === '待审核').length;
+  }
+
+  function renderNav() {
+    const role = ROLES[state.role];
+    appNav.innerHTML = role.nav.map((item) => {
+      const badgeCount = state.role === 'admin' && item.id === 'approvals' ? pendingApprovals() : 0;
+      return `<button class="app-nav-btn ${state.page === item.id ? 'on' : ''}" data-app-nav="${item.id}">${ic(item.icon)}<span>${item.label}</span>${badgeCount ? `<span class="app-nav-badge">${badgeCount}</span>` : ''}</button>`;
+    }).join('');
+    $('#appUser').innerHTML = `<span class="app-avatar">${role.avatar}</span><div class="app-user-info"><strong>${role.user}</strong><span>${role.account} · ${role.label}</span></div>`;
+    $('#appTopAvatar').textContent = role.avatar;
+    const page = role.nav.find((n) => n.id === state.page) || role.nav[0];
+    $('#appCrumb').innerHTML = `${ic(role.nav[0].icon)}<span>${role.label}</span><span style="opacity:.5">/</span><b>${page.label}</b>`;
+    $('#stageUrl').textContent = `${state.role}/${state.page}`;
+  }
+
+  function renderView() {
+    const fn = VIEWS[state.role][state.page] || VIEWS[state.role].dashboard;
+    appView.innerHTML = fn();
+    appView.scrollTop = 0;
+    appView.style.animation = 'none';
+    void appView.offsetWidth;
+    appView.style.animation = reduceMotion ? 'none' : 'fadeUp .3s var(--ease)';
+  }
+
+  function renderRoleMeta() {
+    const role = ROLES[state.role];
+    $('#roleMeta').innerHTML = `<b>${role.title}</b><span>${role.desc}</span>`;
+    $('#roleFeatures').innerHTML = role.features.map((f) => `<div class="role-feature"><span class="rf-ico">${ic(f.icon)}</span><div><b>${f.title}</b><span>${f.desc}</span></div></div>`).join('');
+    $$('#roleTabs [data-role]').forEach((b) => {
+      const on = b.dataset.role === state.role;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+  }
+
+  function renderApp() {
+    $('#appPreview').dataset.dark = state.dark ? '1' : '0';
+    $('#darkToggle').classList.toggle('on', state.dark);
+    $('#darkToggle').setAttribute('aria-pressed', String(state.dark));
+    $('#darkToggle').querySelector('span').textContent = state.dark ? '亮色预览' : '暗色预览';
+    renderRoleMeta();
+    renderNav();
+    renderView();
+  }
+
+  function setRole(role, opts = {}) {
+    if (!ROLES[role]) return;
+    state.role = role;
+    state.page = ROLES[role].nav[0].id;
+    renderApp();
+    if (!opts.silent) toast(`已切换到「${ROLES[role].label}」预览`);
+  }
+
+  function setPage(page) {
+    if (!VIEWS[state.role][page]) return;
+    state.page = page;
+    renderNav();
+    renderView();
+  }
+
+  $$('#roleTabs [data-role]').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
+
+  /* ---------------------------------------------------------------- App delegated events */
+  document.addEventListener('click', (e) => {
+    const navBtn = e.target.closest('[data-app-nav]');
+    if (navBtn) { setPage(navBtn.dataset.appNav); return; }
+
+    const courseBtn = e.target.closest('[data-select-course]');
+    if (courseBtn) {
+      const id = courseBtn.dataset.selectCourse;
+      const course = STUDENT_COURSES.find((c) => c.id === id);
+      if (state.courseSelected.has(id)) {
+        state.courseSelected.delete(id);
+        toast(`已退选「${course.name}」`);
+      } else {
+        state.courseSelected.add(id);
+        toast(`已选择「${course.name}」· 先修与冲突校验通过`);
+      }
+      renderView();
+      return;
+    }
+
+    const filter = e.target.closest('[data-course-filter]');
+    if (filter) {
+      state.courseFilter = filter.dataset.courseFilter;
+      renderView();
+      return;
+    }
+
+    const rate = e.target.closest('[data-rate]');
+    if (rate) {
+      const id = rate.dataset.rate;
+      state.ratings[id] = Number(rate.dataset.star);
+      const stars = rate.closest('[data-stars]');
+      if (stars) $$('.av-star-btn', stars).forEach((b) => b.classList.toggle('on', Number(b.dataset.star) <= state.ratings[id]));
+      const label = rate.closest('.av-rate-row')?.querySelector('[data-rating-label]');
+      if (label) label.textContent = `${state.ratings[id]} 星`;
+      return;
+    }
+
+    const evalBtn = e.target.closest('[data-eval-submit]');
+    if (evalBtn) {
+      const id = evalBtn.dataset.evalSubmit;
+      state.evaluated.add(id);
+      toast('评价已提交，感谢你的反馈');
+      renderView();
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-save-score]');
+    if (saveBtn) {
+      const row = saveBtn.closest('tr');
+      saveBtn.textContent = '已保存';
+      saveBtn.classList.add('primary');
+      saveBtn.disabled = true;
+      const name = row?.querySelector('td b')?.textContent || '学生';
+      toast(`${name} 的成绩已保存 · 学分与 GPA 已同步`);
+      return;
+    }
+
+    const approve = e.target.closest('[data-approve]');
+    const reject = e.target.closest('[data-reject]');
+    if (approve || reject) {
+      const id = (approve || reject).dataset.approve || (approve || reject).dataset.reject;
+      state.approvals[id] = approve ? '通过' : '驳回';
+      toast(`申请 ${id} 已${approve ? '通过' : '驳回'}`);
+      renderApp();
+      return;
+    }
+
+    const scheduleTerm = e.target.closest('[data-schedule-term]');
+    if (scheduleTerm) {
+      state.scheduleTerm = scheduleTerm.dataset.scheduleTerm;
+      renderView();
+      return;
+    }
+
+    const conflict = e.target.closest('[data-conflict-check]');
+    if (conflict) {
+      const note = $('#conflictNote');
+      if (note) note.classList.toggle('show');
+      toast('已执行排课冲突检测');
+      return;
+    }
+
+    const goto = e.target.closest('[data-goto]');
+    if (goto) {
+      setPage(goto.dataset.goto);
+      return;
+    }
+  });
+
+  /* teacher score live calculation */
+  appView.addEventListener('input', (e) => {
+    const input = e.target.closest('[data-score-field]');
+    if (!input) return;
+    const row = input.closest('tr');
+    if (!row) return;
+    const p = Number(row.querySelector('[data-score-field="p"]').value) || 0;
+    const m = Number(row.querySelector('[data-score-field="m"]').value) || 0;
+    const f = Number(row.querySelector('[data-score-field="f"]').value) || 0;
+    const r = calc(p, m, f);
+    row.querySelector('[data-total]').textContent = r.total.toFixed(1);
+    row.querySelector('[data-gpa]').textContent = r.gpa.toFixed(2);
+    row.querySelector('[data-result]').innerHTML = badge(r.pass ? '及格' : '不及格', r.pass ? 'good' : 'bad');
+  });
+
+  /* admin student search */
+  appView.addEventListener('input', (e) => {
+    const search = e.target.closest('#adminStudentSearch');
+    if (!search) return;
+    const q = search.value.trim().toLowerCase();
+    const rows = $$('#adminStudentRows tr');
+    let shown = 0;
+    rows.forEach((row) => {
+      const hit = !q || row.dataset.search.toLowerCase().includes(q);
+      row.style.display = hit ? '' : 'none';
+      if (hit) shown += 1;
+    });
+    const empty = $('#adminEmpty');
+    if (empty) empty.style.display = shown ? 'none' : 'block';
+  });
+
+  /* score row detail toggle */
+  appView.addEventListener('click', (e) => {
+    const row = e.target.closest('tr[data-score-row]');
+    if (!row || row.closest('.av-detail-row')) return;
+    const detail = row.nextElementSibling;
+    if (detail && detail.classList.contains('av-detail-row')) {
+      detail.style.display = detail.style.display === 'none' ? '' : 'none';
+    }
+  });
+
+  /* ---------------------------------------------------------------- Stage toolbar */
+  $('#darkToggle').addEventListener('click', () => {
+    state.dark = !state.dark;
+    $('#appPreview').dataset.dark = state.dark ? '1' : '0';
+    $('#darkToggle').classList.toggle('on', state.dark);
+    $('#darkToggle').setAttribute('aria-pressed', String(state.dark));
+    $('#darkToggle').querySelector('span').textContent = state.dark ? '亮色预览' : '暗色预览';
+    $$('[data-stage-dark]').forEach((b) => b.setAttribute('aria-pressed', String(state.dark)));
+    toast(state.dark ? '应用预览已切换为暗色' : '应用预览已切换为亮色');
+  });
+  $$('[data-stage-dark]').forEach((b) => b.addEventListener('click', () => $('#darkToggle').click()));
+
+  const stageShell = $('#stageShell');
+  const fullToggle = $('#fullToggle');
+  function toggleTheater() {
+    state.theater = !state.theater;
+    stageShell.classList.toggle('theater', state.theater);
+    document.body.classList.toggle('theater-open', state.theater);
+    fullToggle.classList.toggle('on', state.theater);
+    fullToggle.setAttribute('aria-pressed', String(state.theater));
+    fullToggle.querySelector('span').textContent = state.theater ? '退出全屏' : '全屏';
+    if (state.theater) {
+      setTimeout(() => stageShell.scrollIntoView({ block: 'center' }), 30);
+    }
+  }
+  fullToggle.addEventListener('click', toggleTheater);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.theater) toggleTheater();
+  });
+
+  /* ---------------------------------------------------------------- Component lab */
+  const demoStars = $('#demoStars');
+  const ratingText = ['', '不满意', '一般', '还行', '很满意', '非常满意'];
+  demoStars.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-rating]');
+    if (!btn) return;
+    const n = Number(btn.dataset.rating);
+    $$('.big-star', demoStars).forEach((b) => b.classList.toggle('on', Number(b.dataset.rating) <= n));
+    $('#demoRatingText').textContent = `${n} / 5 · ${ratingText[n]}`;
+    toast(`评分已更新为 ${n} 星`);
+  });
+  $$('[data-switch]').forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', String(on));
+    toast(on ? '已开启通知' : '已关闭通知');
+  }));
+  const demoInput = $('#demoInput');
+  demoInput.addEventListener('input', () => {
+    $('#demoCount').textContent = `${demoInput.value.length} / 40`;
+  });
+
+  /* ---------------------------------------------------------------- init */
+  setRole('student', { silent: true });
+  setLoginRole('student');
+  onScroll();
+})();
+</script>
+</body>
+</html>

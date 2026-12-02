@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心灵晴空 · 产品演示</title>
+<style>
+:root{--bg:#f3f7fb;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--brand:#0f766e;--teal:#14b8a6;--mint:#ccfbf1;--amber:#d97706;--rose:#e11d48;--blue:#2563eb;--r:18px}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;background:radial-gradient(900px 500px at 85% -10%,#ccfbf199,transparent),radial-gradient(700px 400px at -10% 20%,#dbeafe88,transparent),var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+h1,h2,h3,p{margin:0}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:14px 5vw;background:#fffffff2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;font-weight:700;font-size:20px;box-shadow:0 6px 16px #0f766e44}
+.brand h1{font-size:18px;letter-spacing:.5px}
+.brand p{font-size:12px;color:var(--muted);margin-top:2px}
+.roles{display:flex;gap:4px;padding:4px;background:#eef2f7;border-radius:12px}
+.role{padding:8px 16px;border-radius:9px;font-size:13px;color:var(--muted)}
+.role.active{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 2px 8px #0f172a14}
+.stack{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:999px}
+main{max-width:1180px;margin:0 auto;padding:26px 5vw 50px}
+.view{display:none;animation:fade .35s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding:24px 26px;margin-bottom:16px;border-radius:22px;background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;box-shadow:0 16px 40px #0f766e33}
+.eyebrow{font-size:12px;opacity:.8;letter-spacing:1px}
+.hero h2{font-size:24px;margin:8px 0 6px}
+.hero p{font-size:13px;opacity:.85}
+.btn{padding:10px 18px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s}
+.btn.primary{background:#fff;color:var(--brand)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px #0002}
+.btn.ghost{background:#f1f5f9;color:#334155}
+.btn.ok{background:var(--brand);color:#fff}
+.btn.no{background:#fff1f2;color:var(--rose)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 4px 14px #0f172a08}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:23px;margin-top:6px;letter-spacing:-.5px}
+.stat em{font-style:normal;font-size:11px;color:var(--brand);margin-left:5px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{padding:20px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);box-shadow:0 4px 16px #0f172a08}
+.span2{grid-column:span 2}
+.card h3{font-size:14px;margin-bottom:14px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.tag.ok{background:#dcfce7;color:#15803d}.tag.warn{background:#fef3c7;color:#b45309}.tag.bad{background:#ffe4e6;color:#be123c}.tag.info{background:#dbeafe;color:#1d4ed8}.tag.mute{background:#f1f5f9;color:#64748b}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px}
+.emotions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.emotion{padding:7px 12px;border-radius:999px;background:#f1f5f9;font-size:12px;color:#475569}
+.emotion.on{background:var(--mint);color:var(--brand);font-weight:600;border:1px solid #99f6e4}
+.moodline{display:flex;align-items:baseline;gap:6px;margin:4px 0 14px}.moodline strong{font-size:30px;color:var(--brand)}.moodline span{font-size:12px;color:var(--muted)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:54px 1fr 32px;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.track{height:7px;border-radius:6px;background:#eef2f7;overflow:hidden}.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--teal),var(--brand))}
+.chat{display:grid;gap:9px;font-size:12px;line-height:1.6}
+.bubble{max-width:92%;padding:10px 12px;border-radius:12px;background:#f1f5f9;color:#334155}
+.bubble.me{justify-self:end;background:var(--mint);color:#115e59;border-bottom-right-radius:4px}
+.bubble.ai{border-bottom-left-radius:4px}
+.safe{margin-top:12px;padding:9px 11px;border-radius:10px;background:#f0fdfa;color:#0f766e;font-size:11px;border:1px solid #99f6e4}
+.modules{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.module{display:flex;align-items:center;gap:8px;padding:11px;border-radius:11px;background:#f8fafc;font-size:12px;color:#334155;border:1px solid #eef2f7}
+.module i{font-style:normal;font-size:16px}
+.list{display:grid;gap:10px}
+.appt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #eef2f7}
+.time{font-size:12px;font-weight:700;color:var(--brand);width:48px}
+.who{flex:1;min-width:0}.who b{display:block;font-size:13px}.who span{font-size:11px;color:var(--muted)}
+.actions{display:flex;gap:6px}
+.actions .btn{padding:6px 10px;font-size:11px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0 12px}
+.tab{padding:9px 15px;border-radius:10px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line)}
+.tab.active{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.reviews{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.review{padding:16px;border-radius:14px;background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px #0f172a06;transition:.2s}
+.review:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0f172a10}
+.review-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--mint);color:var(--brand);font-weight:700;font-size:14px;flex:0 0 auto}
+.person{display:flex;gap:10px;align-items:center}.person b{display:block;font-size:13px}.person span{font-size:11px;color:var(--muted)}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font-size:11px;color:var(--muted);margin:10px 0}
+.meta b{color:#334155;font-weight:600}
+.review-foot{display:flex;gap:6px;justify-content:flex-end;padding-top:9px;border-top:1px dashed var(--line)}
+.review-foot .btn{padding:7px 12px;font-size:11px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,94vw);background:#fff;z-index:40;transform:translateX(105%);transition:.28s;box-shadow:-20px 0 50px #0f172a22;padding:22px;overflow:auto}
+.drawer.open{transform:none}
+.mask{position:fixed;inset:0;background:#0f172a55;z-index:30;opacity:0;pointer-events:none;transition:.25s}.mask.on{opacity:1;pointer-events:auto}
+.drawer h3{font-size:18px;margin:4px 0 4px}.drawer .sub{font-size:12px;color:var(--muted);margin-bottom:18px}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:12px;padding:9px 0;border-bottom:1px solid #f1f5f9}.kv span{color:var(--muted)}.kv b{font-weight:600;color:#334155}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.compare div{padding:10px;border-radius:10px;background:#f8fafc;font-size:11px;color:var(--muted)}.compare b{display:block;color:#334155;margin-top:4px;font-size:12px}
+.drawer-actions{display:flex;gap:8px;margin-top:20px}.drawer-actions .btn{flex:1;text-align:center}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#0f172a;color:#fff;padding:11px 18px;border-radius:11px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{text-align:center;font-size:11px;color:#94a3b8;padding:24px 0 0}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.span2{grid-column:auto}.reviews{grid-template-columns:1fr}.modules{grid-template-columns:repeat(2,1fr)}.stack{display:none}}
+@media(max-width:560px){.stats{grid-template-columns:1fr 1fr}.hero h2{font-size:20px}.role{padding:7px 11px;font-size:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">心</span><div><h1>心灵晴空</h1><p>心理状态监测系统 · 产品演示</p></div></div>
+  <nav class="roles" id="roleNav">
+    <button class="role active" data-view="user">用户端</button>
+    <button class="role" data-view="doctor">医生端</button>
+    <button class="role" data-view="admin">管理员端</button>
+  </nav>
+  <span class="stack">Vue 3 · Flask · openGauss</span>
+</header>
+
+<main>
+  <!-- 用户端 -->
+  <section class="view active" id="view-user">
+    <div class="hero">
+      <div><div class="eyebrow">2026 年 12 月 2 日 · 星期三</div><h2>早上好，小晴</h2><p>今天也花一分钟，记录一下自己的状态吧。</p></div>
+      <button class="btn primary" onclick="toast('今日打卡已保存，连续打卡 13 天')">开始今日打卡</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>连续打卡</span><strong>12<em>天</em></strong></div>
+      <div class="stat"><span>近 7 天平均心情</span><strong>7.4<em>/ 10</em></strong></div>
+      <div class="stat"><span>已完成测评</span><strong>3<em>项</em></strong></div>
+      <div class="stat"><span>下次线下预约</span><strong style="font-size:17px">12/05 14:30</strong></div>
+    </div>
+    <div class="grid">
+      <div class="card span2">
+        <div class="card-head"><h3>近 7 天情绪变化</h3><span class="tag ok">整体平稳 · 上升 0.9</span></div>
+        <svg class="chart" viewBox="0 0 640 220" role="img" aria-label="近七天心情曲线">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14b8a6" stop-opacity=".35"/><stop offset="1" stop-color="#14b8a6" stop-opacity="0"/></linearGradient></defs>
+          <g stroke="#e2e8f0" stroke-width="1"><line x1="40" y1="62" x2="610" y2="62"/><line x1="40" y1="102" x2="610" y2="102"/><line x1="40" y1="142" x2="610" y2="142"/><line x1="40" y1="182" x2="610" y2="182"/></g>
+          <path d="M50,86 L140,78 L230,81 L320,68 L410,75 L500,62 L590,72 L590,190 L50,190 Z" fill="url(#g)"/>
+          <polyline points="50,86 140,78 230,81 320,68 410,75 500,62 590,72" fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g fill="#0f766e" stroke="#fff" stroke-width="2"><circle cx="50" cy="86" r="5"/><circle cx="140" cy="78" r="5"/><circle cx="230" cy="81" r="5"/><circle cx="320" cy="68" r="5"/><circle cx="410" cy="75" r="5"/><circle cx="500" cy="62" r="5"/><circle cx="590" cy="72" r="5"/></g>
+          <g fill="#94a3b8" font-size="11" text-anchor="middle"><text x="50" y="210">11/26</text><text x="140" y="210">11/27</text><text x="230" y="210">11/28</text><text x="320" y="210">11/29</text><text x="410" y="210">11/30</text><text x="500" y="210">12/01</text><text x="590" y="210">12/02</text></g>
+        </svg>
+        <div class="legend"><span><i class="dot" style="background:#0f766e"></i>心情分</span><span>数据来自每日打卡，满分 10 分</span></div>
+      </div>
+      <div class="card">
+        <h3>今日打卡</h3>
+        <div class="emotions"><span class="emotion on">平静</span><span class="emotion">开心</span><span class="emotion">疲惫</span><span class="emotion">焦虑</span></div>
+        <div class="moodline"><strong>8</strong><span>心情分 / 10</span></div>
+        <div class="bars">
+          <div class="bar"><span>压力</span><div class="track"><div class="fill" style="width:35%"></div></div><span>2/5</span></div>
+          <div class="bar"><span>焦虑</span><div class="track"><div class="fill" style="width:25%"></div></div><span>2/5</span></div>
+          <div class="bar"><span>精力</span><div class="track"><div class="fill" style="width:75%"></div></div><span>4/5</span></div>
+          <div class="bar"><span>睡眠</span><div class="track"><div class="fill" style="width:80%"></div></div><span>4/5</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>AI 心理助手</h3>
+        <div class="chat"><div class="bubble me">最近准备答辩，晚上总是睡不着，有点焦虑。</div><div class="bubble ai">听起来你最近承受了不少。可以先把担心的事写下来，区分哪些是现在能做的；睡前试试 4-7-8 呼吸，让身体先慢下来。</div></div>
+        <div class="safe">● 危机关键词识别已开启 · 不做医学诊断</div>
+      </div>
+      <div class="card span2">
+        <h3>常用功能</h3>
+        <div class="modules">
+          <div class="module"><i>📝</i>心情日记</div><div class="module"><i>🎨</i>情绪涂鸦</div><div class="module"><i>📊</i>心理测评</div><div class="module"><i>📈</i>数据分析</div>
+          <div class="module"><i>💬</i>AI 咨询</div><div class="module"><i>🩺</i>在线咨询</div><div class="module"><i>📅</i>线下预约</div><div class="module"><i>🌱</i>调节成长</div>
+        </div>
+      </div>
+    </div>
+    <p class="foot">本页面为静态演示，姓名与数据均为示例。</p>
+  </section>
+
+  <!-- 医生端 -->
+  <section class="view" id="view-doctor">
+    <div class="hero" style="background:linear-gradient(120deg,#1e3a8a,#1d4ed8 55%,#3b82f6)">
+      <div><div class="eyebrow">医生工作台 · 今日</div><h2>李医生，今天有 6 场线下问诊</h2><p>2 位患者待确认，3 份问诊记录待填写。</p></div>
+      <button class="btn primary" onclick="toast('已进入今日接诊列表')">进入今日接诊</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>今日线下问诊</span><strong>6<em>场</em></strong></div>
+      <div class="stat"><span>待确认预约</span><strong style="color:#b45309">2<em>个</em></strong></div>
+      <div class="stat"><span>本周患者</span><strong>18<em>位</em></strong></div>
+      <div class="stat"><span>重点关注</span><strong style="color:#be123c">2<em>位</em></strong></div>
+    </div>
+    <div class="grid">
+      <div class="card span2">
+        <div class="card-head"><h3>今日接诊安排</h3><span class="tag info">按时间排序</span></div>
+        <div class="list" id="apptList">
+          <div class="appt"><div class="time">09:30</div><div class="who"><b>林晓 · 女 · 21 岁</b><span>主诉：近期失眠、考试焦虑</span></div><span class="tag ok">已确认</span><div class="actions"><button class="btn ghost" onclick="toast('已打开问诊记录表单')">问诊详情</button></div></div>
+          <div class="appt"><div class="time">10:15</div><div class="who"><b>周然 · 男 · 23 岁</b><span>主诉：情绪低落两周，伴注意力下降</span></div><span class="tag ok">已确认</span><div class="actions"><button class="btn ghost" onclick="toast('已标记患者缺勤')">患者缺勤</button></div></div>
+          <div class="appt"><div class="time">14:00</div><div class="who"><b>许知夏 · 女 · 20 岁</b><span>主诉：人际关系困扰，睡眠浅</span></div><span class="tag warn">待确认</span><div class="actions"><button class="btn ok" data-confirm onclick="confirmAppt(this)">确认</button><button class="btn no" onclick="toast('已拒绝并释放号源，患者收到通知')">拒绝</button></div></div>
+          <div class="appt"><div class="time">15:30</div><div class="who"><b>陈屿 · 男 · 22 岁</b><span>主诉：毕业压力大，反复担心</span></div><span class="tag mute">已完成</span><div class="actions"><button class="btn ghost" onclick="toast('问诊记录已提交，患者可查看')">查看记录</button></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>患者档案</h3><span class="tag bad">重点关注</span></div>
+        <div class="person" style="margin-bottom:12px"><div class="avatar">林</div><div><b>林晓</b><span>21 岁 · 最近接诊 11/28</span></div></div>
+        <div class="meta"><span>授权测评 <b style="color:#15803d">已开启</b></span><span>授权打卡 <b style="color:#15803d">已开启</b></span><span>授权日记 <b style="color:#b45309">部分可见</b></span><span>风险提示 <b style="color:#be123c">PHQ-9 中度</b></span></div>
+        <div style="font-size:12px;color:#475569;line-height:1.7;background:#f8fafc;padding:11px;border-radius:10px">近 7 天平均心情 3.2 分，睡眠质量偏低；建议下周复诊，已预约。</div>
+        <button class="btn ghost" style="width:100%;margin-top:12px" onclick="toast('已打开患者完整档案')">查看完整档案</button>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>本周排班</h3><span class="tag info">只读</span></div>
+        <div class="modules" style="grid-template-columns:repeat(7,1fr);gap:5px;text-align:center">
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周一</b><span style="font-size:10px;color:#0f766e">8/12</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周二</b><span style="font-size:10px;color:#0f766e">6/12</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周三</b><span style="font-size:10px;color:#94a3b8">休息</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周四</b><span style="font-size:10px;color:#0f766e">4/12</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周五</b><span style="font-size:10px;color:#0f766e">7/12</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周六</b><span style="font-size:10px;color:#b45309">请假</span></div>
+          <div class="module" style="padding:8px 2px;flex-direction:column"><b style="font-size:11px">周日</b><span style="font-size:10px;color:#94a3b8">休息</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="foot">医生只能查看患者授权共享的数据；问诊记录提交后不可修改。</p>
+  </section>
+
+  <!-- 管理员端 -->
+  <section class="view" id="view-admin">
+    <div class="hero" style="background:linear-gradient(120deg,#312e81,#4338ca 55%,#6366f1)">
+      <div><div class="eyebrow">管理员工作台 · 审核中心</div><h2>待处理事项 6 项</h2><p>医生入驻、资料变更与请假审核集中处理，结果自动通知医生。</p></div>
+      <button class="btn primary" onclick="resetDemo()">重置演示</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><span>待审核资质</span><strong id="statQ">3</strong></div>
+      <div class="stat"><span>待审核资料变更</span><strong id="statC">2</strong></div>
+      <div class="stat"><span>待审核请假</span><strong id="statL">1</strong></div>
+      <div class="stat"><span>今日预约</span><strong>12<em>个</em></strong></div>
+    </div>
+    <div class="tabs" id="reviewTabs">
+      <button class="tab active" data-tab="qualification">入驻审核</button>
+      <button class="tab" data-tab="change">资料变更</button>
+      <button class="tab" data-tab="leave">请假审核</button>
+    </div>
+    <div class="reviews" id="reviewList"></div>
+    <p class="foot">本页面为静态演示：审核操作仅改变页面状态，不会写入真实数据库。</p>
+  </section>
+</main>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const data = {
+  qualification: [
+    {id:'Q1',type:'qualification',name:'林知远',title:'主治医师',dept:'临床心理科',hospital:'市第一人民医院',license:'11020240318',years:8,fee:300,specialty:'焦虑障碍、睡眠障碍',time:'今天 09:24',status:'pending'},
+    {id:'Q2',type:'qualification',name:'周雨桐',title:'副主任医师',dept:'精神科',hospital:'省立医院',license:'11020190672',years:12,fee:400,specialty:'抑郁障碍、青少年心理',time:'昨天 16:10',status:'pending'},
+    {id:'Q3',type:'qualification',name:'陈默',title:'心理咨询师',dept:'心理健康中心',hospital:'市第三人民医院',license:'11020220815',years:5,fee:200,specialty:'情绪管理、压力应对',time:'昨天 11:02',status:'pending'}
+  ],
+  change: [
+    {id:'C1',type:'change',name:'沈清和',title:'主治医师',dept:'临床心理科',reason:'晋升副主任医师，调整收费标准',time:'今天 08:40',status:'pending',changes:[['职称','主治医师','副主任医师'],['咨询费用','200 元/次','300 元/次']]},
+    {id:'C2',type:'change',name:'顾南乔',title:'主管护师',dept:'心理科',reason:'科室调整，补充睡眠障碍方向',time:'昨天 15:22',status:'pending',changes:[['科室','心理科','临床心理科'],['擅长领域','情绪管理','情绪管理、睡眠障碍']]}
+  ],
+  leave: [
+    {id:'L1',type:'leave',name:'许安然',title:'主治医师',dept:'精神科',reason:'家中有事，申请事假 3 天',time:'昨天 10:05',status:'pending',start:'2026-12-08',end:'2026-12-10',days:3,impact:'将关闭 4 个出诊时段，涉及 2 个未完成预约'}
+  ]
+};
+let tab = 'qualification';
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function tag(status) {
+  if (status === 'approved') return '<span class="tag ok">已通过</span>';
+  if (status === 'rejected') return '<span class="tag bad">已驳回</span>';
+  return '<span class="tag warn">待审核</span>';
+}
+
+function render() {
+  const list = data[tab];
+  $('#reviewList').innerHTML = list.map(item => {
+    const isQ = item.type === 'qualification';
+    const isC = item.type === 'change';
+    const meta = isQ
+      ? `<div class="meta"><span>执业机构 <b>${item.hospital}</b></span><span>从业年限 <b>${item.years} 年</b></span><span>咨询费用 <b>${item.fee} 元/次</b></span><span>证书编号 <b>${item.license}</b></span></div><div style="font-size:11px;color:#64748b;margin-bottom:8px">擅长：${item.specialty}</div>`
+      : isC
+      ? `<div class="meta">${item.changes.map(c => `<span>${c[0]} <b>${c[1]} → ${c[2]}</b></span>`).join('')}</div><div style="font-size:11px;color:#64748b;margin-bottom:8px">申请说明：${item.reason}</div>`
+      : `<div class="meta"><span>请假时间 <b>${item.start} 至 ${item.end}</b></span><span>天数 <b>${item.days} 天</b></span></div><div style="font-size:11px;color:#64748b;margin-bottom:8px">原因：${item.reason}<br>影响：${item.impact}</div>`;
+    return `<article class="review">
+      <div class="review-top"><div class="person"><div class="avatar">${item.name[0]}</div><div><b>${item.name}</b><span>${item.title} · ${item.dept}</span></div></div>${tag(item.status)}</div>
+      ${meta}
+      <div class="review-foot">
+        <button class="btn ghost" style="margin-right:auto" onclick="openDrawer('${item.id}')">详情</button>
+        ${item.status === 'pending' ? `<button class="btn ok" onclick="act('${item.id}','approved')">通过</button><button class="btn no" onclick="act('${item.id}','rejected')">驳回</button>` : ''}
+      </div>
+    </article>`;
+  }).join('');
+  updateStats();
+}
+
+function find(id) {
+  return Object.values(data).flat().find(x => x.id === id);
+}
+
+function updateStats() {
+  $('#statQ').textContent = data.qualification.filter(x => x.status === 'pending').length;
+  $('#statC').textContent = data.change.filter(x => x.status === 'pending').length;
+  $('#statL').textContent = data.leave.filter(x => x.status === 'pending').length;
+}
+
+function act(id, status) {
+  const item = find(id);
+  item.status = status;
+  render();
+  closeDrawer();
+  toast(status === 'approved' ? `已通过「${item.name}」的审核，并通知本人` : `已驳回「${item.name}」的申请，并发送原因`);
+}
+
+function openDrawer(id) {
+  const item = find(id);
+  if (!item) return;
+  let body = `<h3>${item.name}</h3><div class="sub">${item.title} · ${item.dept} · ${item.time}</div>`;
+  if (item.type === 'qualification') {
+    body += `<div class="kv"><span>执业机构</span><b>${item.hospital}</b></div><div class="kv"><span>执业证书</span><b>${item.license}</b></div><div class="kv"><span>从业年限</span><b>${item.years} 年</b></div><div class="kv"><span>咨询费用</span><b>${item.fee} 元/次</b></div><div class="kv"><span>擅长领域</span><b>${item.specialty}</b></div><div class="kv"><span>当前状态</span><b>${tag(item.status)}</b></div>`;
+  } else if (item.type === 'change') {
+    body += `<div style="font-size:12px;color:#64748b;margin:6px 0 10px">申请说明：${item.reason}</div>` + item.changes.map(c => `<div class="compare"><div>修改前<span>${c[0]}</span><b>${c[1]}</b></div><div>修改后<span>${c[0]}</span><b style="color:#0f766e">${c[2]}</b></div></div>`).join('') + `<div class="kv"><span>当前状态</span><b>${tag(item.status)}</b></div>`;
+  } else {
+    body += `<div class="kv"><span>请假时间</span><b>${item.start} 至 ${item.end}</b></div><div class="kv"><span>请假天数</span><b>${item.days} 天</b></div><div class="kv"><span>请假原因</span><b>${item.reason}</b></div><div class="kv"><span>影响范围</span><b>${item.impact}</b></div><div class="kv"><span>当前状态</span><b>${tag(item.status)}</b></div>`;
+  }
+  body += item.status === 'pending'
+    ? `<div class="drawer-actions"><button class="btn ok" onclick="act('${item.id}','approved')">通过申请</button><button class="btn no" onclick="act('${item.id}','rejected')">驳回申请</button></div>`
+    : `<div class="drawer-actions"><button class="btn ghost" onclick="closeDrawer()">关闭</button></div>`;
+  $('#drawer').innerHTML = body;
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden','false');
+  $('#mask').classList.add('on');
+}
+
+function closeDrawer() {
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden','true');
+  $('#mask').classList.remove('on');
+}
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+function confirmAppt(btn) {
+  const row = btn.closest('.appt');
+  const tagEl = row.querySelector('.tag');
+  tagEl.className = 'tag ok';
+  tagEl.textContent = '已确认';
+  btn.parentElement.innerHTML = '<button class="btn ghost" onclick="toast(\'已打开问诊记录表单\')">问诊详情</button>';
+  toast('预约已确认，患者收到通知');
+}
+
+function resetDemo() {
+  Object.values(data).flat().forEach(x => x.status = 'pending');
+  render();
+  toast('演示数据已重置');
+}
+
+function showView(view) {
+  $$('.role').forEach(x => x.classList.toggle('active', x.dataset.view === view));
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+  history.replaceState(null, '', '#' + view);
+}
+
+$('#roleNav').addEventListener('click', e => {
+  const btn = e.target.closest('[data-view]');
+  if (btn) showView(btn.dataset.view);
+});
+
+$('#reviewTabs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-tab]');
+  if (!btn) return;
+  tab = btn.dataset.tab;
+  $$('.tab').forEach(x => x.classList.toggle('active', x === btn));
+  render();
+});
+
+render();
+const initial = location.hash.slice(1);
+if (['user','doctor','admin'].includes(initial)) showView(initial);
+</script>
+</body>
+</html>
